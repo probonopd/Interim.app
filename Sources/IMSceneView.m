@@ -65,6 +65,7 @@ static int IMButtonOfPart(NSString *part)
   NSArray *names;
   IMScene *scene;
   NSImage *desk, *sunk, *lit, *bare, *monitor;
+  NSImage *blackMouse, *blackSunk;   /* only the piece round the mouse */
   NSDictionary *alone;
   NSMutableSet *held;            /* parts that show as pressed */
   NSSet *glowing;                /* lamps that are on */
@@ -116,6 +117,8 @@ static int IMButtonOfPart(NSString *part)
     }
   sunk = IMPicture(@"desk-down.jpg");
   lit = IMPicture(@"desk-lit.jpg");
+  blackMouse = IMPicture(@"mouse-black.jpg");
+  blackSunk = IMPicture(@"mouse-black-down.jpg");
   for (NSView *screen in screens)
     {
       [self addSubview: screen];
@@ -494,12 +497,60 @@ static int IMButtonOfPart(NSString *part)
     }
 }
 
-/* The keys that are down and the lamps that are on. */
+/* The keys that are down and the lamps that are on, and the mouse with black
+   buttons when they are not to be colored. */
 - (void) drawStatesWithFraming: (IMFraming)f
 {
+  BOOL black = ![[NSUserDefaults standardUserDefaults] boolForKey: IMPrefColorMouse];
+  NSRect mouse = [scene rect: @"blackMouse"];
+
+  if (black)
+    {
+      [blackMouse drawInRect: IMFramed(f, mouse) fromRect: NSZeroRect
+                   operation: NSCompositeSourceOver fraction: 1
+              respectFlipped: YES hints: nil];
+    }
   for (NSString *part in held)
     {
-      [self draw: sunk piece: NSInsetRect([scene patchOf: part], 5, 5) framing: f];
+      NSRect piece = NSInsetRect([scene patchOf: part], 5, 5);
+      NSArray *outline = [scene outlineOf: part];
+
+      [NSGraphicsContext saveGraphicsState];
+      if (outline != nil)
+        {
+          NSBezierPath *clip = [NSBezierPath bezierPath];
+
+          for (NSUInteger i = 0; i + 1 < [outline count]; i += 2)
+            {
+              NSPoint p = NSMakePoint(f.origin.x + f.scale * [outline[i] doubleValue],
+                                      f.origin.y + f.scale * [outline[i + 1] doubleValue]);
+
+              if (i == 0)
+                {
+                  [clip moveToPoint: p];
+                }
+              else
+                {
+                  [clip lineToPoint: p];
+                }
+            }
+          [clip closePath];
+          [clip addClip];
+        }
+      if (black && [part hasPrefix: @"mouse:"])
+        {
+          /* This picture starts where the mouse does. */
+          IMFraming own = { f.scale, IMFramed(f, mouse).origin };
+
+          [self draw: blackSunk
+               piece: NSOffsetRect(piece, -mouse.origin.x, -mouse.origin.y)
+             framing: own];
+        }
+      else
+        {
+          [self draw: sunk piece: piece framing: f];
+        }
+      [NSGraphicsContext restoreGraphicsState];
     }
   for (NSString *lamp in glowing)
     {

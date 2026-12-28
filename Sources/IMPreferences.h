@@ -9,6 +9,7 @@
 
 extern NSString *const IMPrefWholeScale;   /* BOOL */
 extern NSString *const IMPrefCRT;          /* BOOL: the screen looks like the tube */
+extern NSString *const IMPrefColorMouse;   /* BOOL: the mouse buttons are colored */
 extern NSString *const IMPrefHidePointer;  /* BOOL */
 extern NSString *const IMPrefSound;        /* BOOL */
 extern NSString *const IMPrefDeskSounds;   /* BOOL */

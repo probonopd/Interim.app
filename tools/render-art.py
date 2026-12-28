@@ -115,9 +115,10 @@ PAD = material("pad", (105, 108, 112), 0.9, grain=0.6, scale=9)
 INK = material("ink", (38, 34, 30), 0.6)
 PALE = material("pale", (226, 222, 210), 0.5)
 # The Alto's software calls its mouse buttons by these colors.  The real ones
-# were not painted, but here the colors say which one is which.
+# are black, so the app can lay a picture of the black ones over these.
 BUTTONS = {name: material("button-" + name, color, 0.3) for name, color in
            (("red", (190, 34, 28)), ("yellow", (228, 180, 24)), ("blue", (32, 84, 176)))}
+BLACKBUTTON = material("button-black", (26, 26, 28), 0.28, grain=0.1, scale=12)
 WHITE = material("white", (228, 226, 218), 0.35, grain=0.1)
 WALL = material("wall", (150, 143, 132), 0.9, grain=0.7, mottle=0.05, scale=1.6)
 DESK = wood("desk", (80, 48, 27), (146, 98, 58), 0.33)
@@ -579,6 +580,42 @@ def shelf():
             "label": layout}
 
 
+def button_outline(cam, i):
+    """Button i from halfway to its neighbor on each side, so that drawing it
+    pressed leaves the others as they are."""
+    W, H = scene.render.resolution_x, scene.render.resolution_y
+    mid = 27.8 - 1.75 + 1.75 * i
+    out = []
+    for x, y in ((-0.875, -20.2), (0.875, -20.2), (0.875, -15.0), (-0.875, -15.0)):
+        v = world_to_camera_view(scene, cam, Vector((mid + x, y, 3.95 + (y + 19.4) / 9)))
+        out += [round(v.x * W, 1), round((1 - v.y) * H, 1)]
+    return out
+
+
+def black_mouse(cam, objs):
+    """The mouse with its buttons as they were made, up and down.  Only the
+    piece of the desk round the mouse is rendered."""
+    W, H = scene.render.resolution_x, scene.render.resolution_y
+    x, y, w, h = on_picture(cam, corners(objs))
+    x0, y0 = int(x) - 8, int(y) - 8
+    x1, y1 = min(W, int(x + w) + 9), min(H, int(y + h) + 9)
+    r = scene.render
+    r.use_border = r.use_crop_to_border = True
+    r.border_min_x, r.border_max_x = (x0 + 0.01) / W, (x1 + 0.01) / W
+    r.border_min_y, r.border_max_y = (H - y1 + 0.01) / H, (H - y0 + 0.01) / H
+    buttons = {n: parts["mouse:" + n][0][0] for n in BUTTONS}
+    for button in buttons.values():
+        button.data.materials[0] = BLACKBUTTON
+    render("mouse-black.jpg", "JPEG")
+    press(True)
+    render("mouse-black-down.jpg", "JPEG")
+    press(False)
+    for name, button in buttons.items():
+        button.data.materials[0] = BUTTONS[name]
+    r.use_border = r.use_crop_to_border = False
+    return [x0, y0, x1 - x0, y1 - y0]
+
+
 def screen_points():
     return [(sx * SW / 2, SCREEN_Y, SZ + sz * SH / 2)
             for sx in (-1, 1) for sz in (-1, 1)]
@@ -600,7 +637,9 @@ def main():
     console_objects = set(scene.collection.objects) - before
     keyboard()
     keyset()
+    before = set(scene.collection.objects)
     mouse()
+    mouse_objects = set(scene.collection.objects) - before
     drive()
     before = set(scene.collection.objects)
     furniture()
@@ -621,6 +660,9 @@ def main():
         patch = [low[0] - 5, low[1] - 5, low[2] + 10, low[3] + 10]
         layout["parts"][name] = {"hit": hit, "patch": [round(v) for v in patch]}
 
+    for i, name in enumerate(BUTTONS):
+        layout["parts"]["mouse:" + name]["outline"] = button_outline(cam, i)
+    layout["blackMouse"] = black_mouse(cam, mouse_objects)
     render("desk.jpg", "JPEG")
     press(True)
     rocker(True)

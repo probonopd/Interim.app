@@ -158,6 +158,11 @@ static CGFloat place(CGFloat view, CGFloat picture, CGFloat center)
                            objectForKey: @"patch"]);
 }
 
+- (NSArray *) outlineOf: (NSString *)part
+{
+  return [[[layout objectForKey: @"parts"] objectForKey: part] objectForKey: @"outline"];
+}
+
 - (NSRect) hitOf: (NSString *)part
 {
   return IMRectFromArray([[[layout objectForKey: @"parts"] objectForKey: part]

@@ -42,6 +42,9 @@ CGFloat IMEase(CGFloat t);
 - (IMFraming) framingForView: (NSSize)view close: (BOOL)close whole: (BOOL)whole;
 - (NSArray *) parts;
 - (NSRect) patchOf: (NSString *)part;
+/* The polygon, as x and y in turn, that a pressed part is drawn inside, or
+   nil when its patch holds nothing else. */
+- (NSArray *) outlineOf: (NSString *)part;
 /* Where a part can be clicked. */
 - (NSRect) hitOf: (NSString *)part;
 - (NSString *) partAt: (NSPoint)point;

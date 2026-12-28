@@ -9,6 +9,25 @@
 
 #import "IMScene.h"
 
+/* Whether a point lies in the polygon of x, y pairs. */
+static BOOL inside(NSArray *polygon, NSPoint p)
+{
+  BOOL in = NO;
+  NSUInteger n = [polygon count] / 2;
+
+  for (NSUInteger i = 0, j = n - 1; i < n; j = i++)
+    {
+      double xi = [polygon[2 * i] doubleValue], yi = [polygon[2 * i + 1] doubleValue];
+      double xj = [polygon[2 * j] doubleValue], yj = [polygon[2 * j + 1] doubleValue];
+
+      if ((yi > p.y) != (yj > p.y) && p.x < (xj - xi) * (p.y - yi) / (yj - yi) + xi)
+        {
+          in = !in;
+        }
+    }
+  return in;
+}
+
 int main(void)
 {
   @autoreleasepool
@@ -59,6 +78,38 @@ int main(void)
            && [IMPartDescription(@"mouse:blue") hasPrefix: @"BLUE"]
            && [IMPartDescription(@"monitor") hasPrefix: @"Click"],
         "things on the desk say what they do");
+
+      /* The rendered pictures: the black mouse is laid over the colored one. */
+      NSString *art = [[[NSString stringWithUTF8String: __FILE__]
+        stringByDeletingLastPathComponent] stringByAppendingPathComponent: @"../../Art"];
+      NSData *data = [NSData dataWithContentsOfFile:
+        [art stringByAppendingPathComponent: @"layout.json"]];
+      IMScene *real = [[IMScene alloc] initWithLayout:
+        [NSJSONSerialization JSONObjectWithData: data options: 0 error: NULL]];
+      NSRect black = [real rect: @"blackMouse"];
+      for (NSString *button in @[ @"mouse:red", @"mouse:yellow", @"mouse:blue" ])
+        {
+          PASS(NSContainsRect(black, [real patchOf: button]),
+            "the black mouse covers %s", [button UTF8String]);
+        }
+      /* A pressed button must not bring its neighbors down with it. */
+      NSArray *buttons = @[ @"mouse:red", @"mouse:yellow", @"mouse:blue" ];
+      for (NSString *button in buttons)
+        {
+          for (NSString *other in buttons)
+            {
+              NSRect hit = [real hitOf: other];
+              PASS(inside([real outlineOf: button], NSMakePoint(NSMidX(hit), NSMidY(hit)))
+                   == [button isEqual: other],
+                "the pressed piece of %s and %s", [button UTF8String], [other UTF8String]);
+            }
+        }
+      for (NSString *name in @[ @"mouse-black.jpg", @"mouse-black-down.jpg" ])
+        {
+          PASS([[NSFileManager defaultManager] fileExistsAtPath:
+                 [art stringByAppendingPathComponent: name]],
+            "%s was rendered", [name UTF8String]);
+        }
     }
   return 0;
 }
