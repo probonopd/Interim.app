@@ -16,6 +16,21 @@
 @property (copy) NSString *text;
 @end
 
+/* The noises of the desk. */
+typedef NS_ENUM(NSInteger, IMNoise) {
+  IMNoiseKey,
+  IMNoiseButton,
+  IMNoisePaddle,
+  IMNoisePower,
+  IMNoiseSeek
+};
+
+/* The lamps of the two disk drives of one Alto. */
+typedef struct {
+  BOOL loaded[2], reading[2], writing[2], seeking[2];
+  int cylinder[2];
+} IMLights;
+
 /*
  * The Altos of one demo, running on threads of their own.  All methods are to
  * be called from the main thread.  Input goes to the focused Alto.
@@ -48,6 +63,13 @@
 /* Screen points of the focused Alto, origin top left. */
 - (void) moveMouseToX: (int)x y: (int)y;
 - (void) releaseAll;
+/* What is held down, however it was pressed: bits 0 to 4 of the keyset, and
+   bit 0 RED, 1 BLUE, 2 YELLOW of the mouse. */
+- (unsigned) keysetHeld;
+- (unsigned) mouseHeld;
+/* What the drives did since the last call. */
+- (IMLights) lightsOfMachine: (NSUInteger)machine;
+- (void) playNoise: (IMNoise)noise;
 - (void) typeText: (NSString *)text;
 
 - (BOOL) isOff: (NSUInteger)machine;

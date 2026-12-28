@@ -10,3 +10,6 @@ ADDITIONAL_TOOL_LIBS += -lgnustep-gui -ldispatch -lstdc++
 resources_OBJC_FILES += ../../Sources/IMResources.m
 script_OBJC_FILES += ../../Sources/IMResources.m
 ../../Sources/IMResources.m_FILE_FLAGS += -fobjc-arc
+shelf_OBJC_FILES += ../../Sources/IMShelfView.m ../../Sources/IMArt.m
+../../Sources/IMShelfView.m_FILE_FLAGS += -fobjc-arc
+../../Sources/IMArt.m_FILE_FLAGS += -fobjc-arc

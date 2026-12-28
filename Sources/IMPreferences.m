@@ -14,6 +14,8 @@
 NSString *const IMPrefWholeScale = @"IMWholeScale";
 NSString *const IMPrefHidePointer = @"IMHidePointer";
 NSString *const IMPrefSound = @"IMSound";
+NSString *const IMPrefDeskSounds = @"IMDeskSounds";
+NSString *const IMPrefDesk = @"IMDesk";
 NSString *const IMPrefControlKey = @"IMControlKey";
 NSString *const IMPrefAltClick = @"IMAltClickYellow";
 NSString *const IMPrefInterface = @"IMNetworkInterface";
@@ -24,6 +26,7 @@ void IMRegisterDefaults(void)
 {
   [[NSUserDefaults standardUserDefaults] registerDefaults:
     @{ IMPrefWholeScale: @NO, IMPrefHidePointer: @YES, IMPrefSound: @YES,
+       IMPrefDeskSounds: @YES, IMPrefDesk: @YES,
        IMPrefControlKey: @"control", IMPrefAltClick: @YES,
        IMPrefInterface: @"", IMPrefStation: @"" }];
 }
@@ -133,7 +136,7 @@ enum { Width = 420, LabelWidth = 130 };
   CGFloat y;
   /* The rows below, so that the last one keeps the bottom margin. */
   CGFloat height = IM_TOP_MARGIN + IM_CHECKBOX_HEIGHT
-    + 2 * (IM_SPACE_8 + IM_CHECKBOX_HEIGHT)
+    + 4 * (IM_SPACE_8 + IM_CHECKBOX_HEIGHT)
     + (IM_SPACE_16 + IM_CHECKBOX_HEIGHT) + 2 * (IM_SPACE_16 + IM_FIELD_HEIGHT)
     + (IM_SPACE_8 + IM_FIELD_HEIGHT) + (IM_SPACE_20 + IM_LINE_HEIGHT) + (IM_SPACE_12 + IM_BUTTON_HEIGHT)
     + IM_BOTTOM_MARGIN;
@@ -145,9 +148,13 @@ enum { Width = 420, LabelWidth = 130 };
   [self checkbox: @"Scale to Whole Multiples" key: IMPrefWholeScale y: y];
   y -= IM_SPACE_8 + IM_CHECKBOX_HEIGHT;
   [self checkbox: @"Hide Pointer over the Alto" key: IMPrefHidePointer y: y];
+  y -= IM_SPACE_8 + IM_CHECKBOX_HEIGHT;
+  [self checkbox: @"Show the Desk Beside the Alto" key: IMPrefDesk y: y];
   y -= IM_SPACE_16 + IM_CHECKBOX_HEIGHT;
   [self heading: @"Sound:" y: y];
   [self checkbox: @"Play Sound" key: IMPrefSound y: y];
+  y -= IM_SPACE_8 + IM_CHECKBOX_HEIGHT;
+  [self checkbox: @"Play Desk Noises" key: IMPrefDeskSounds y: y];
   y -= IM_SPACE_16 + IM_FIELD_HEIGHT;
   [self heading: @"Alto CTRL Key:" y: y];
   control = [self popUp: y action: @selector(control:)];

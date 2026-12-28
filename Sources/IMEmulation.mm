@@ -29,6 +29,7 @@
 #include "session/PrintTray.hpp"
 #include "session/SpeedText.hpp"
 #include "session/SystemName.hpp"
+#include "activity/AltoHardwareActivity.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -62,7 +63,20 @@ public:
   double nowMillis() override { return clock->nowMillis(); }
   void showFrame() override { frames++; }
   void showSpeed(const Speed &speed) override { speedText = SpeedText::of(speed); }
-  void showActivity(const AltoHardwareActivity &, bool) override {}
+  void showActivity(const AltoHardwareActivity &activity, bool) override
+  {
+    for (int drive = 0; drive < 2; drive++)
+      {
+        const DiabloLights now = activity.lights(static_cast<DiskUnit>(drive));
+
+        /* Kept until read, so that a short flash is not lost. */
+        lights.loaded[drive] = now.isLoaded();
+        lights.reading[drive] |= now.isReading();
+        lights.writing[drive] |= now.isWriting();
+        lights.seeking[drive] |= now.isSeeking();
+        lights.cylinder[drive] = now.cylinder();
+      }
+  }
   void showHalt(const std::string &reason, long long) override { halt = reason; }
   void pagePrinted(const PrintTray &) override {}
 
@@ -71,6 +85,7 @@ public:
   unsigned long frames;
   std::string speedText;
   std::string halt;
+  IMLights lights = {};
 };
 
 class Machine : public SteppedMachine {
@@ -231,6 +246,7 @@ private:
   std::unique_ptr<Room> room;
   NSUInteger focused;
   BOOL paused;
+  unsigned keysetBits, mouseBits;
 }
 
 - (instancetype) initWithResources: (NSString *)resources
@@ -394,6 +410,7 @@ private:
   std::lock_guard<RoomLock> lock(altos->locks);
   InputPacer *pacer = altos->focus->input()->pacer();
 
+  keysetBits = down ? keysetBits | (1u << key) : keysetBits & ~(1u << key);
   if (down)
     {
       pacer->keysetKeyDown(static_cast<KeysetKey>(key));
@@ -413,6 +430,7 @@ private:
   std::lock_guard<RoomLock> lock(altos->locks);
   InputPacer *pacer = altos->focus->input()->pacer();
 
+  mouseBits = down ? mouseBits | (1u << button) : mouseBits & ~(1u << button);
   if (down)
     {
       pacer->mouseButtonDown(static_cast<MouseButton>(button));
@@ -440,6 +458,46 @@ private:
       std::lock_guard<RoomLock> lock(altos->locks);
 
       altos->focus->input()->pacer()->releaseAll();
+    }
+  keysetBits = mouseBits = 0;
+}
+
+- (unsigned) keysetHeld
+{
+  return keysetBits;
+}
+
+- (unsigned) mouseHeld
+{
+  return mouseBits;
+}
+
+- (IMLights) lightsOfMachine: (NSUInteger)machine
+{
+  IMLights lights = {};
+
+  if (altos != nullptr)
+    {
+      Machine *m = altos->machines[machine].get();
+      std::lock_guard<LaneLock> lock(altos->lockOf(m));
+
+      lights = m->host.lights;
+      for (int drive = 0; drive < 2; drive++)
+        {
+          m->host.lights.reading[drive] = NO;
+          m->host.lights.writing[drive] = NO;
+          m->host.lights.seeking[drive] = NO;
+        }
+    }
+  return lights;
+}
+
+- (void) playNoise: (IMNoise)noise
+{
+  if (altos != nullptr
+      && [[NSUserDefaults standardUserDefaults] boolForKey: @"IMDeskSounds"])
+    {
+      altos->audio.play(static_cast<IMEffects::Kind>(noise));
     }
 }
 

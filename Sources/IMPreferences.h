@@ -10,6 +10,8 @@
 extern NSString *const IMPrefWholeScale;   /* BOOL */
 extern NSString *const IMPrefHidePointer;  /* BOOL */
 extern NSString *const IMPrefSound;        /* BOOL */
+extern NSString *const IMPrefDeskSounds;   /* BOOL */
+extern NSString *const IMPrefDesk;         /* BOOL: the desk beside the Alto */
 extern NSString *const IMPrefControlKey;   /* "control" or "alternate" */
 extern NSString *const IMPrefAltClick;     /* BOOL: Alt and click is YELLOW */
 extern NSString *const IMPrefInterface;

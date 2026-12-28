@@ -6,7 +6,7 @@ include $(GNUSTEP_MAKEFILES)/common.make
 
 GNUSTEP_OBJ_DIR=./obj
 
-TEST_TOOL_NAME =  helpText resources script
+TEST_TOOL_NAME =  helpText resources script shelf
 
 ADDITIONAL_CPPFLAGS += -I$(GNUSTEP_MAKEFILES)/TestFramework
 
@@ -24,6 +24,7 @@ ADDITIONAL_OBJCCFLAGS += -Wno-deprecated
 helpText_OBJC_FILES=helpText.m
 resources_OBJC_FILES=resources.m
 script_OBJC_FILES=script.m
+shelf_OBJC_FILES=shelf.m
 
 -include GNUmakefile.preamble
 -include make-check.mak

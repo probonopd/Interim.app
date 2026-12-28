@@ -5,6 +5,7 @@
  */
 
 #import "IMScreenView.h"
+#import "IMArt.h"
 #import "IMKeyMap.h"
 #import "IMPreferences.h"
 
@@ -24,6 +25,8 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
   int buttons[3];                 /* host button -> Alto button */
   BOOL leftShift, rightShift, control, hidden;
   NSTrackingRectTag tracking;
+  BOOL wasOff;
+  NSTimeInterval switched;
 }
 
 @synthesize machine = _machine;
@@ -94,10 +97,49 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
 
 - (void) refresh
 {
-  if ([emulation copyScreenOfMachine: _machine into: [bitmap bitmapData]])
+  BOOL off = [emulation isOff: _machine];
+
+  if (off != wasOff)
+    {
+      wasOff = off;
+      switched = [NSDate timeIntervalSinceReferenceDate];
+    }
+  if ([emulation copyScreenOfMachine: _machine into: [bitmap bitmapData]]
+      || [self sinceSwitched] < 1.3)
     {
       [self setNeedsDisplay: YES];
     }
+}
+
+/* From 0 at the power switch to 1 when the tube has settled. */
+- (double) sinceSwitched
+{
+  return ([NSDate timeIntervalSinceReferenceDate] - switched) / 0.7;
+}
+
+/* The tube: it opens from a bright line when powered, and falls back to one. */
+- (void) drawTube: (NSRect)screen
+{
+  double t = [self sinceSwitched];
+
+  if (t < 1)
+    {
+      double open = wasOff ? 1 - t * 2 : t * 2;
+      CGFloat height = MAX(2, screen.size.height * MAX(0, MIN(open, 1)));
+      CGFloat width = screen.size.width * (wasOff ? MIN(1, 2 - t * 2) : 1);
+
+      [[NSColor blackColor] set];
+      NSRectFill(screen);
+      [IMColor(0.85, 0.93, 1, 1 - t * 0.8) set];
+      NSRectFillUsingOperation(NSMakeRect(NSMidX(screen) - width / 2,
+                                          NSMidY(screen) - height / 2, width, height),
+                               NSCompositeSourceOver);
+    }
+  /* A faint reflection in the glass. */
+  IMShade([NSBezierPath bezierPathWithRect:
+             NSMakeRect(screen.origin.x, screen.origin.y,
+                        screen.size.width, floor(screen.size.height / 4))],
+          IMColor(1, 1, 1, 0.07), IMColor(1, 1, 1, 0), YES);
 }
 
 /* Where the Alto's screen is in the view. */
@@ -126,6 +168,7 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
   [bitmap drawInRect: [self screenRect] fromRect: NSZeroRect
            operation: NSCompositeSourceOver fraction: 1
       respectFlipped: YES hints: nil];
+  [self drawTube: [self screenRect]];
 }
 
 - (void) resetCursorRects
@@ -181,6 +224,7 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
     }
   [pressed setObject: [NSValue valueWithBytes: &key objCType: @encode(IMKey)]
               forKey: @([event keyCode])];
+  [emulation playNoise: key.kind == IMKeyKeyset ? IMNoisePaddle : IMNoiseKey];
   [self send: key down: YES];
 }
 
@@ -267,6 +311,7 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
   [[self window] makeFirstResponder: self];
   [self follow: event];
   buttons[host] = alto;
+  [emulation playNoise: IMNoiseButton];
   [emulation mouseButton: alto down: YES];
 }
 

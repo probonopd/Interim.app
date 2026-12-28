@@ -21,8 +21,8 @@
 static constexpr int FRAMES = 512;
 
 IMAudio::IMAudio()
-  : _resampler(RATE), _locked(&_resampler), _muted(false), _stop(false),
-    _thread([this] { play(); })
+  : _resampler(RATE), _locked(&_resampler), _effects(RATE), _muted(false),
+    _stop(false), _thread([this] { playThread(); })
 {
 }
 
@@ -42,14 +42,21 @@ void IMAudio::setMuted(bool muted)
   _muted = muted;
 }
 
-static void render(LockedAudioSink &source, bool muted, short *out)
+void IMAudio::play(IMEffects::Kind kind)
+{
+  _effects.play(kind);
+}
+
+static void render(LockedAudioSink &source, IMEffects &effects, bool muted,
+                   short *out)
 {
   float levels[FRAMES];
 
   source.render(levels, FRAMES);
   for (int i = 0; i < FRAMES; i++)
     {
-      float level = muted ? 0.0f : std::clamp(levels[i], -1.0f, 1.0f);
+      float level = std::clamp((muted ? 0.0f : levels[i]) + effects.next(),
+                               -1.0f, 1.0f);
 
       out[i] = static_cast<short>(level * 32767.0f);
     }
@@ -57,7 +64,7 @@ static void render(LockedAudioSink &source, bool muted, short *out)
 
 #ifdef __linux__
 
-void IMAudio::play()
+void IMAudio::playThread()
 {
   snd_pcm_t *device = nullptr;
   short buffer[FRAMES];
@@ -76,7 +83,7 @@ void IMAudio::play()
     }
   while (!_stop)
     {
-      render(_locked, _muted, buffer);
+      render(_locked, _effects, _muted, buffer);
       snd_pcm_sframes_t written = snd_pcm_writei(device, buffer, FRAMES);
 
       if (written < 0 && snd_pcm_recover(device, static_cast<int>(written), 1) < 0)
@@ -89,7 +96,7 @@ void IMAudio::play()
 
 #else
 
-void IMAudio::play()
+void IMAudio::playThread()
 {
   int device = open("/dev/dsp", O_WRONLY);
   int format = AFMT_S16_NE, channels = 1, rate = RATE;
@@ -110,7 +117,7 @@ void IMAudio::play()
     }
   while (!_stop)
     {
-      render(_locked, _muted, buffer);
+      render(_locked, _effects, _muted, buffer);
       if (write(device, buffer, sizeof buffer) < 0)
         {
           break;

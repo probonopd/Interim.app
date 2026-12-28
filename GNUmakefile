@@ -26,6 +26,7 @@ UPSTREAM_SOURCES := $(shell find $(UPSTREAM)/Interim $(UPSTREAM)/InterimShared \
 APP_NAME = Interim
 Interim_OBJC_FILES = main.m Sources/IMHelpText.m Sources/IMResources.m \
 	Sources/IMSetupPanel.m Sources/IMPreferences.m Sources/IMLauncher.m \
+	Sources/IMArt.m Sources/IMShelfView.m Sources/IMDeskView.m \
 	Sources/IMScreenView.m Sources/IMMachineWindow.m Sources/IMAppController.m \
 	Sources/IMMenus.m
 Interim_OBJCC_FILES = Sources/IMCatalogue.mm Sources/IMEmulation.mm \

@@ -4,6 +4,8 @@
 
 The emulator is the unchanged `Interim` submodule; everything else is ours.
 
+Pick a disk off the shelf. It runs on a screen with a desk beside it: drive lamps, mouse, keyset, the Alto's own keys and a boot button. All artwork and noises are made by the code.
+
 ## Build
 
 ```bash

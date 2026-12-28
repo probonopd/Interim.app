@@ -5,10 +5,26 @@
  */
 
 #import "IMLauncher.h"
+#import "IMArt.h"
 #import "IMHelpText.h"
+#import "IMShelfView.h"
 #import "IMViews.h"
 
-@interface IMLauncher () <NSTableViewDataSource, NSTableViewDelegate, NSTextFieldDelegate>
+/* The page of the manual, in cream. */
+@interface IMPaperView : NSView
+@end
+
+@implementation IMPaperView
+- (void) drawRect: (NSRect)dirty
+{
+  [IMColor(0.97, 0.95, 0.89, 1) set];
+  NSRectFill([self bounds]);
+  [IMColor(0.82, 0.3, 0.25, 0.5) set];
+  NSRectFill(NSMakeRect(9, 0, 1, [self bounds].size.height));
+}
+@end
+
+@interface IMLauncher () <NSTextFieldDelegate>
 @end
 
 @implementation IMLauncher
@@ -17,7 +33,7 @@
   NSWindow *window;
   NSSearchField *search;
   NSPopUpButton *filter;
-  NSTableView *table;
+  IMShelfView *shelf;
   NSTextField *name;
   NSTextField *summary;
   NSImageView *picture;
@@ -26,8 +42,9 @@
   NSMutableArray *shown;
 }
 
-enum { Width = 860, Height = 600, ListWidth = 260, PictureWidth = 150,
+enum { Width = 960, Height = 640, ListWidth = 376, PictureWidth = 150,
        PictureHeight = 200 };
+
 
 - (instancetype) initWithCatalogue: (IMCatalogue *)c
 {
@@ -48,7 +65,9 @@ enum { Width = 860, Height = 600, ListWidth = 260, PictureWidth = 150,
   window = IMWindow(NSMakeSize(Width, Height), @"Interim",
     NSTitledWindowMask | NSClosableWindowMask | NSMiniaturizableWindowMask
     | NSResizableWindowMask);
-  [window setContentMinSize: NSMakeSize(640, 420)];
+  [window setContentMinSize: NSMakeSize(760, 460)];
+  [window setContentView: [[IMWoodView alloc]
+    initWithFrame: NSMakeRect(0, 0, Width, Height)]];
   view = [window contentView];
   [view setAutoresizesSubviews: YES];
 
@@ -85,21 +104,23 @@ enum { Width = 860, Height = 600, ListWidth = 260, PictureWidth = 150,
   [scroll setHasVerticalScroller: YES];
   [scroll setBorderType: NSBezelBorder];
   [scroll setAutoresizingMask: NSViewHeightSizable];
-  table = [[NSTableView alloc] initWithFrame: [[scroll contentView] bounds]];
-  NSTableColumn *column = [[NSTableColumn alloc] initWithIdentifier: @"name"];
-  [column setEditable: NO];
-  [column setWidth: ListWidth - 20];
-  [table addTableColumn: column];
-  [table setHeaderView: nil];
-  [table setDataSource: self];
-  [table setDelegate: self];
-  [table setTarget: self];
-  [table setDoubleAction: @selector(startChosen:)];
-  [scroll setDocumentView: table];
+  shelf = [[IMShelfView alloc] initWithFrame: [[scroll contentView] bounds]];
+  __weak IMLauncher *weak = self;
+  shelf.selectionChanged = ^{ [weak showDetails]; };
+  shelf.opened = ^{ [weak startChosen: nil]; };
+  [scroll setDocumentView: shelf];
   [view addSubview: scroll];
+  [[NSNotificationCenter defaultCenter] addObserver: self
+    selector: @selector(resized:) name: NSWindowDidResizeNotification
+    object: window];
 
   x = IM_SIDE_MARGIN + ListWidth + IM_SPACE_20;
   w = Width - x - IM_SIDE_MARGIN;
+  IMPaperView *paper = [[IMPaperView alloc] initWithFrame:
+    NSMakeRect(x - IM_SPACE_12, IM_BOTTOM_MARGIN - IM_SPACE_8,
+               w + 2 * IM_SPACE_12, Height - IM_BOTTOM_MARGIN)];
+  [paper setAutoresizingMask: NSViewWidthSizable | NSViewHeightSizable];
+  [view addSubview: paper];
   y = Height - IM_TOP_MARGIN - 24;
   name = IMLabel(view, NSMakeRect(x, y, w - PictureWidth - IM_SPACE_16, 24), @"");
   [name setFont: [NSFont boldSystemFontOfSize: 17]];
@@ -129,14 +150,17 @@ enum { Width = 860, Height = 600, ListWidth = 260, PictureWidth = 150,
   [help setAutoresizingMask: NSViewWidthSizable];
   [help setMaxSize: NSMakeSize(1e7, 1e7)];
   [[help textContainer] setWidthTracksTextView: YES];
+  [help setBackgroundColor: IMColor(1, 0.99, 0.95, 1)];
   [help setTextContainerInset: NSMakeSize(IM_SPACE_8, IM_SPACE_8)];
   [scroll setDocumentView: help];
   [view addSubview: scroll];
 
-  startButton = IMButton(view,
-    NSMakeRect(Width - IM_SIDE_MARGIN - IM_BUTTON_WIDTH, IM_BOTTOM_MARGIN,
-               IM_BUTTON_WIDTH, IM_BUTTON_HEIGHT), @"Start", self,
-    @selector(startChosen:));
+  startButton = [[IMGlossButton alloc] initWithFrame:
+    NSMakeRect(Width - IM_SIDE_MARGIN - 140, IM_BOTTOM_MARGIN - 4, 140, 32)];
+  [startButton setTitle: @"Load Disk"];
+  [startButton setTarget: self];
+  [startButton setAction: @selector(startChosen:)];
+  [view addSubview: startButton];
   [startButton setKeyEquivalent: @"\r"];
   [startButton setAutoresizingMask: NSViewMinXMargin];
 
@@ -186,57 +210,33 @@ enum { Width = 860, Height = 600, ListWidth = 260, PictureWidth = 150,
           [shown addObject: demo];
         }
     }
-  [table reloadData];
+  [shelf setDemos: shown];
   [self select: [shown containsObject: chosen] ? chosen : [shown firstObject]];
 }
 
-- (NSInteger) numberOfRowsInTableView: (NSTableView *)t
+- (void) resized: (NSNotification *)note
 {
-  return [shown count];
-}
+  IMDemo *chosen = [self selectedDemo];
 
-- (id) tableView: (NSTableView *)t objectValueForTableColumn: (NSTableColumn *)c
-             row: (NSInteger)row
-{
-  return [[shown objectAtIndex: row] name];
-}
-
-- (void) tableViewSelectionDidChange: (NSNotification *)note
-{
-  [self showDetails];
+  [shelf arrange];
+  [shelf select: chosen];
 }
 
 - (IMDemo *) selectedDemo
 {
-  NSInteger row = [table selectedRow];
-
-  return row >= 0 && row < (NSInteger)[shown count] ? [shown objectAtIndex: row] : nil;
+  return [shelf selectedDemo];
 }
 
 - (void) select: (IMDemo *)demo
 {
-  NSUInteger row = demo == nil ? NSNotFound : [shown indexOfObject: demo];
-
-  if (demo != nil && row == NSNotFound)
+  if (demo != nil && ![shown containsObject: demo])
     {
       /* A demo that the filter hides: show all of them. */
       [search setStringValue: @""];
       [filter selectItemAtIndex: 1];
       [self filter: nil];
-      row = [shown indexOfObject: demo];
     }
-
-  if (row == NSNotFound)
-    {
-      [table deselectAll: nil];
-    }
-  else
-    {
-      [table selectRowIndexes: [NSIndexSet indexSetWithIndex: row]
-         byExtendingSelection: NO];
-      [table scrollRowToVisible: row];
-    }
-  [self showDetails];
+  [shelf select: demo];
 }
 
 - (void) showDetails
@@ -271,6 +271,7 @@ enum { Width = 860, Height = 600, ListWidth = 260, PictureWidth = 150,
       [self build];
     }
   [window makeKeyAndOrderFront: nil];
-  [window makeFirstResponder: table];
+  [self resized: nil];
+  [window makeFirstResponder: shelf];
 }
 @end

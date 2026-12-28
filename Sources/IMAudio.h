@@ -7,6 +7,7 @@
 #ifndef IMAudio_h
 #define IMAudio_h
 
+#include "IMEffects.hpp"
 #include "audio/AudioSink.hpp"
 #include "audio/LockedAudioSink.hpp"
 #include "audio/ResamplingAudioSink.hpp"
@@ -28,17 +29,20 @@ public:
   /* Where the focused Alto writes its samples. */
   AudioSink *sink();
   void setMuted(bool muted);
+  /* A noise of the desk, heard even when the Alto is muted. */
+  void play(IMEffects::Kind kind);
 
 private:
   static constexpr int RATE = 48000;
 
   ResamplingAudioSink _resampler;
   LockedAudioSink     _locked;
+  IMEffects           _effects;
   std::atomic<bool>   _muted;
   std::atomic<bool>   _stop;
   std::thread         _thread;
 
-  void play();
+  void playThread();
 };
 
 #endif
