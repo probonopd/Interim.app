@@ -29,6 +29,8 @@ public:
   /* Where the focused Alto writes its samples. */
   AudioSink *sink();
   void setMuted(bool muted);
+  /* Whether the Alto made a sound since the last call. */
+  bool heard() { return _heard.exchange(false); }
   /* A noise of the desk, heard even when the Alto is muted. */
   void play(IMEffects::Kind kind);
 
@@ -39,6 +41,7 @@ private:
   LockedAudioSink     _locked;
   IMEffects           _effects;
   std::atomic<bool>   _muted;
+  std::atomic<bool>   _heard{false};
   std::atomic<bool>   _stop;
   std::thread         _thread;
 

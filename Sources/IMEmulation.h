@@ -60,6 +60,16 @@ typedef struct {
 - (void) setSpeed: (double)factor;
 - (double) speed;
 
+/* An Alto that shows no sign of life is run at a hundredth of its speed, which
+   costs a hundredth of the processor time.  Input, a changed screen, disk
+   activity, printing or sound wake it.  One that computes for long without any
+   of these is slowed as well, until touched. */
+- (void) stir;
+/* To be called often.  Never slows an Alto that is not allowed to rest, is on
+   the network cable or runs at another speed than a real one. */
+- (void) restIfQuiet: (BOOL)allowed;
+- (BOOL) resting;
+
 - (void) altoKey: (int)key down: (BOOL)down;
 - (void) keysetKey: (int)key down: (BOOL)down;
 /* 0 RED, 1 BLUE, 2 YELLOW, as AltoKey's MouseButton. */

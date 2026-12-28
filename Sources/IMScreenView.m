@@ -135,6 +135,11 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
         {
           seen = [NSMutableData dataWithLength: IM_ALTO_WIDTH * IM_ALTO_HEIGHT * 4];
         }
+      if (IMShowsLife([bitmap bitmapData], [seen bytes],
+                          IM_ALTO_WIDTH, IM_ALTO_HEIGHT))
+        {
+          [emulation stir];
+        }
       changed = IMChangedRows([bitmap bitmapData], [seen mutableBytes],
                               IM_ALTO_WIDTH, IM_ALTO_HEIGHT, &first, &count);
     }

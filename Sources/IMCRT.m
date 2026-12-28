@@ -136,3 +136,32 @@ bool IMChangedRows(const uint8_t *now, uint8_t *shown, int width, int height,
   *count = bottom - top;
   return true;
 }
+
+bool IMShowsLife(const uint8_t *now, const uint8_t *before, int width, int height)
+{
+  int rows = 0, left = width, right = -1;
+
+  for (int y = 0; y < height; y++)
+    {
+      size_t row = (size_t)y * width * 4;
+
+      if (memcmp(now + row, before + row, (size_t)width * 4) == 0)
+        {
+          continue;
+        }
+      rows++;
+      for (int x = 0; x < width; x++)
+        {
+          if (memcmp(now + row + x * 4, before + row + x * 4, 4) != 0)
+            {
+              left = x < left ? x : left;
+              right = x > right ? x : right;
+            }
+        }
+      if (rows >= 3 && right - left >= 2)
+        {
+          return true;
+        }
+    }
+  return false;
+}

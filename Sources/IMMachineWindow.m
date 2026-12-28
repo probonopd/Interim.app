@@ -125,12 +125,22 @@
 
 - (void) tick: (NSTimer *)t
 {
+  [emulation restIfQuiet:
+    [[NSUserDefaults standardUserDefaults] boolForKey: IMPrefRest]];
+  /* A resting Alto makes few frames, so fewer looks are enough. */
+  const BOOL resting = [emulation resting];
+  const NSUInteger now = tick++;
+
+  if (resting && now % 10 != 0)
+    {
+      return;
+    }
   for (IMScreenView *screen in screens)
     {
       [screen refresh];
     }
   [content refresh];
-  if (tick++ % 15 == 0)
+  if (now % (resting ? 10 : 15) == 0)
     {
       [self showStatus];
     }

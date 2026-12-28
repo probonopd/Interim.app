@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <functional>
 
 #ifdef __linux__
 #include <alsa/asoundlib.h>
@@ -48,11 +49,17 @@ void IMAudio::play(IMEffects::Kind kind)
 }
 
 static void render(LockedAudioSink &source, IMEffects &effects, bool muted,
-                   short *out)
+                   std::atomic<bool> &heard, short *out)
 {
   float levels[FRAMES];
 
   source.render(levels, FRAMES);
+  /* A speaker at rest holds one level. */
+  if (std::adjacent_find(levels, levels + FRAMES, std::not_equal_to<float>())
+      != levels + FRAMES)
+    {
+      heard = true;
+    }
   for (int i = 0; i < FRAMES; i++)
     {
       float level = std::clamp((muted ? 0.0f : levels[i]) + effects.next(),
@@ -83,7 +90,7 @@ void IMAudio::playThread()
     }
   while (!_stop)
     {
-      render(_locked, _effects, _muted, buffer);
+      render(_locked, _effects, _muted, _heard, buffer);
       snd_pcm_sframes_t written = snd_pcm_writei(device, buffer, FRAMES);
 
       if (written < 0 && snd_pcm_recover(device, static_cast<int>(written), 1) < 0)
@@ -117,7 +124,7 @@ void IMAudio::playThread()
     }
   while (!_stop)
     {
-      render(_locked, _effects, _muted, buffer);
+      render(_locked, _effects, _muted, _heard, buffer);
       if (write(device, buffer, sizeof buffer) < 0)
         {
           break;

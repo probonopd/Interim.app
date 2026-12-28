@@ -16,6 +16,7 @@ NSString *const IMPrefCRT = @"IMCRTLook";
 NSString *const IMPrefColorMouse = @"IMColoredMouseButtons";
 NSString *const IMPrefHidePointer = @"IMHidePointer";
 NSString *const IMPrefSound = @"IMSound";
+NSString *const IMPrefRest = @"IMRestWhenIdle";
 NSString *const IMPrefDeskSounds = @"IMDeskSounds";
 NSString *const IMPrefDesk = @"IMDesk";
 NSString *const IMPrefControlKey = @"IMControlKey";
@@ -30,6 +31,7 @@ void IMRegisterDefaults(void)
     @{ IMPrefWholeScale: @NO, IMPrefHidePointer: @YES, IMPrefSound: @YES,
        IMPrefDeskSounds: @YES, IMPrefDesk: @YES, IMPrefCRT: @YES,
        IMPrefColorMouse: @YES,
+       IMPrefRest: @YES,
        IMPrefControlKey: @"control", IMPrefAltClick: @YES,
        IMPrefInterface: @"", IMPrefStation: @"" }];
 }
@@ -140,7 +142,7 @@ enum { Width = 420, LabelWidth = 130 };
   /* The rows below, so that the last one keeps the bottom margin. */
   CGFloat height = IM_TOP_MARGIN + IM_CHECKBOX_HEIGHT
     + 6 * (IM_SPACE_8 + IM_CHECKBOX_HEIGHT)
-    + (IM_SPACE_16 + IM_CHECKBOX_HEIGHT) + 2 * (IM_SPACE_16 + IM_FIELD_HEIGHT)
+    + 2 * (IM_SPACE_16 + IM_CHECKBOX_HEIGHT) + 2 * (IM_SPACE_16 + IM_FIELD_HEIGHT)
     + (IM_SPACE_8 + IM_FIELD_HEIGHT) + (IM_SPACE_20 + IM_LINE_HEIGHT) + (IM_SPACE_12 + IM_BUTTON_HEIGHT)
     + IM_BOTTOM_MARGIN;
 
@@ -162,6 +164,9 @@ enum { Width = 420, LabelWidth = 130 };
   [self checkbox: @"Play Sound" key: IMPrefSound y: y];
   y -= IM_SPACE_8 + IM_CHECKBOX_HEIGHT;
   [self checkbox: @"Play Desk Noises" key: IMPrefDeskSounds y: y];
+  y -= IM_SPACE_16 + IM_CHECKBOX_HEIGHT;
+  [self heading: @"When Idle:" y: y];
+  [self checkbox: @"Slow the Alto Down" key: IMPrefRest y: y];
   y -= IM_SPACE_16 + IM_FIELD_HEIGHT;
   [self heading: @"Alto CTRL Key:" y: y];
   control = [self popUp: y action: @selector(control:)];

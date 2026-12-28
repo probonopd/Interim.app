@@ -48,6 +48,21 @@ int main(void)
       PASS(IMChangedRows(now, shown, W, H, &first, &count) && first == 2 && count == 4,
         "the rows from the first to the last changed one");
       PASS(!IMChangedRows(now, shown, W, H, &first, &count), "and they are remembered");
+
+      /* What an idle Alto does is no sign of life. */
+      uint8_t then[W * H * 4] = { 0 }, idle[W * H * 4] = { 0 };
+      PASS(!IMShowsLife(idle, then, W, H), "nor is no change at all");
+      for (int y = 1; y < H; y++)
+        {
+          idle[(y * W + 5) * 4] = idle[(y * W + 6) * 4] = 255;
+        }
+      PASS(!IMShowsLife(idle, then, W, H), "a blinking caret");
+      memset(idle, 0, sizeof idle);
+      memset(idle + 2 * W * 4, 255, W * 4);
+      memset(idle + 6 * W * 4, 255, W * 4);
+      PASS(!IMShowsLife(idle, then, W, H), "a flickering row or two");
+      memset(idle + 7 * W * 4, 255, W * 4);
+      PASS(IMShowsLife(idle, then, W, H), "more than that, such as a digit, is");
     }
   return 0;
 }

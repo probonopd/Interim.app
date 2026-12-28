@@ -12,6 +12,7 @@ extern NSString *const IMPrefCRT;          /* BOOL: the screen looks like the tu
 extern NSString *const IMPrefColorMouse;   /* BOOL: the mouse buttons are colored */
 extern NSString *const IMPrefHidePointer;  /* BOOL */
 extern NSString *const IMPrefSound;        /* BOOL */
+extern NSString *const IMPrefRest;         /* BOOL: slow an idle Alto */
 extern NSString *const IMPrefDeskSounds;   /* BOOL */
 extern NSString *const IMPrefDesk;         /* BOOL: the desk beside the Alto */
 extern NSString *const IMPrefControlKey;   /* "control" or "alternate" */

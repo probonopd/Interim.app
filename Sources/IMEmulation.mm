@@ -45,6 +45,10 @@
 /* The port of the Alto's Ethernet over UDP, as ContrAlto 2 uses. */
 static const int CABLE_PORT = 42424;
 
+/* Long enough for a program to show that it is doing something. */
+static const NSTimeInterval REST_AFTER = 10;
+static const double REST_SPEED = 0.01;
+
 static NSString *IMString(const std::string &s)
 {
   return [NSString stringWithUTF8String: s.c_str()] ?: @"";
@@ -74,10 +78,11 @@ public:
         lights.writing[drive] |= now.isWriting();
         lights.seeking[drive] |= now.isSeeking();
         lights.cylinder[drive] = now.cylinder();
+        busy = busy || now.isReading() || now.isWriting() || now.isSeeking();
       }
   }
   void showHalt(const std::string &reason, long long) override { halt = reason; }
-  void pagePrinted(const PrintTray &) override {}
+  void pagePrinted(const PrintTray &) override { busy = true; }
 
   MillisClock *const clock;
   /* Written by the lane's thread while it holds the lane's lock. */
@@ -85,6 +90,7 @@ public:
   double ratio = 0;
   std::string halt;
   IMLights lights = {};
+  bool busy = false;
 };
 
 /* A clock that can run faster than the computer's.  The emulator owes the
@@ -260,8 +266,9 @@ private:
         /* A step is at most 50 ms of the Alto's time, so a faster clock needs
            steps more often. */
         const double factor = scaled.factor;
-        const auto period = std::chrono::microseconds(
-          static_cast<int>(10000 / std::max(1.0, factor / 4)));
+        /* A resting Alto has little to do, so it is woken less often. */
+        const auto period = std::chrono::microseconds(factor < 1 ? 100000
+          : static_cast<int>(10000 / std::max(1.0, factor / 4)));
 
         next = std::max(next + period, std::chrono::steady_clock::now());
         std::this_thread::sleep_until(next);
@@ -281,6 +288,8 @@ private:
   NSMutableIndexSet *keys;
   BOOL muted;
   double speed;
+  NSTimeInterval stirred;
+  BOOL resting;
 }
 
 - (instancetype) initWithResources: (NSString *)resources
@@ -294,6 +303,7 @@ private:
     {
       return nil;
     }
+  stirred = [NSDate timeIntervalSinceReferenceDate];
   NSString *folder = [identifier stringByDeletingLastPathComponent];
   std::string file = [[identifier lastPathComponent] UTF8String];
   std::string path = [[resources stringByAppendingPathComponent: folder]
@@ -373,6 +383,7 @@ private:
 
 - (void) focusMachine: (NSUInteger)machine
 {
+  [self stir];
   if (altos != nullptr && machine < [self machineCount] && machine != focused)
     {
       std::lock_guard<RoomLock> lock(altos->locks);
@@ -384,6 +395,7 @@ private:
 
 - (void) setPaused: (BOOL)pause
 {
+  [self stir];
   if (altos == nullptr || pause == paused)
     {
       return;
@@ -419,6 +431,7 @@ private:
 
 - (void) setSpeed: (double)factor
 {
+  [self stir];
   speed = factor;
   if (altos != nullptr)
     {
@@ -434,8 +447,55 @@ private:
   return speed > 0 ? speed : 1;
 }
 
+- (BOOL) resting
+{
+  return resting;
+}
+
+- (void) stir
+{
+  stirred = [NSDate timeIntervalSinceReferenceDate];
+  if (resting && altos != nullptr)
+    {
+      std::lock_guard<RoomLock> lock(altos->locks);
+
+      altos->scaled.setFactor([self speed]);
+      resting = NO;
+    }
+}
+
+- (void) restIfQuiet: (BOOL)allowed
+{
+  if (altos == nullptr)
+    {
+      return;
+    }
+  BOOL busy = altos->audio.heard();
+
+  for (const auto &machine : altos->machines)
+    {
+      std::lock_guard<LaneLock> lock(altos->lockOf(machine.get()));
+
+      busy = busy || machine->host.busy;
+      machine->host.busy = false;
+    }
+  if (busy || !allowed || paused || altos->cable != nullptr || [self speed] != 1)
+    {
+      [self stir];
+    }
+  else if (!resting
+           && [NSDate timeIntervalSinceReferenceDate] - stirred >= REST_AFTER)
+    {
+      std::lock_guard<RoomLock> lock(altos->locks);
+
+      altos->scaled.setFactor(REST_SPEED);
+      resting = YES;
+    }
+}
+
 - (void) altoKey: (int)key down: (BOOL)down
 {
+  [self stir];
   if (altos == nullptr)
     {
       return;
@@ -467,6 +527,7 @@ private:
 
 - (void) keysetKey: (int)key down: (BOOL)down
 {
+  [self stir];
   if (altos == nullptr)
     {
       return;
@@ -487,6 +548,7 @@ private:
 
 - (void) mouseButton: (int)button down: (BOOL)down
 {
+  [self stir];
   if (altos == nullptr)
     {
       return;
@@ -507,6 +569,7 @@ private:
 
 - (void) moveMouseToX: (int)x y: (int)y
 {
+  [self stir];
   if (altos != nullptr)
     {
       std::lock_guard<RoomLock> lock(altos->locks);
@@ -573,6 +636,7 @@ private:
 
 - (void) typeText: (NSString *)text
 {
+  [self stir];
   if (altos != nullptr)
     {
       std::lock_guard<RoomLock> lock(altos->locks);
@@ -595,6 +659,7 @@ private:
 
 - (void) setPowerOfFocused: (BOOL)on
 {
+  [self stir];
   if (altos == nullptr)
     {
       return;

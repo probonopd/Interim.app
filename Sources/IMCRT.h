@@ -30,3 +30,8 @@ bool IMCRTFrame(const uint8_t *lit, uint8_t *glow, uint8_t *out,
  */
 bool IMChangedRows(const uint8_t *now, uint8_t *shown, int width, int height,
                    int *first, int *count);
+
+/* Whether the change between the RGBA pictures shows that a program is doing
+   something: it reaches over three rows and three columns.  A blinking caret is
+   narrower, and the flicker of the Alto's pointer is flatter. */
+bool IMShowsLife(const uint8_t *now, const uint8_t *before, int width, int height);
