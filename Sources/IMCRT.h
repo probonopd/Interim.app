@@ -22,3 +22,11 @@
  */
 bool IMCRTFrame(const uint8_t *lit, uint8_t *glow, uint8_t *out,
                 int width, int height, bool lines);
+
+/*
+ * Whether the RGBA picture "now" differs from "shown", which is then brought
+ * up to date.  "first" and "count" are the rows that hold all differences.
+ * A screen on which nothing happens need not be drawn again.
+ */
+bool IMChangedRows(const uint8_t *now, uint8_t *shown, int width, int height,
+                   int *first, int *count);

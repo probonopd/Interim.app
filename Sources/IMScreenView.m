@@ -25,6 +25,8 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
   NSBitmapImageRep *bitmap;       /* as the Alto made it */
   NSBitmapImageRep *tube;         /* as the tube shows it, or nil */
   NSMutableData *glow;            /* what the phosphor still gives off */
+  NSMutableData *seen;            /* the Alto's last picture */
+  NSMutableData *shown;           /* what was last asked to be drawn */
   BOOL fading;
   NSMutableDictionary *pressed;   /* key code -> IMKey */
   NSMutableDictionary *shifts;    /* key code -> the Shift its character needs */
@@ -124,7 +126,18 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
     }
   BOOL changed = [emulation copyScreenOfMachine: _machine into: [bitmap bitmapData]];
   BOOL crt = [[NSUserDefaults standardUserDefaults] boolForKey: IMPrefCRT];
+  int first, count;
 
+  /* The Alto makes a frame sixty times a second, mostly the same one. */
+  if (changed)
+    {
+      if (seen == nil)
+        {
+          seen = [NSMutableData dataWithLength: IM_ALTO_WIDTH * IM_ALTO_HEIGHT * 4];
+        }
+      changed = IMChangedRows([bitmap bitmapData], [seen mutableBytes],
+                              IM_ALTO_WIDTH, IM_ALTO_HEIGHT, &first, &count);
+    }
   if (crt != (tube != nil))
     {
       changed = YES;
@@ -134,9 +147,28 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
               || ([tube pixelsHigh] > IM_ALTO_HEIGHT) != [self hasRoomForLines]))
     {
       [self shine];
-      changed = YES;
     }
-  if (changed || [self sinceSwitched] < 1.3)
+  NSBitmapImageRep *now = tube ?: bitmap;
+  int rows = (int)[now pixelsHigh];
+  NSUInteger length = (NSUInteger)IM_ALTO_WIDTH * 4 * rows;
+  BOOL whole = [self sinceSwitched] < 1.3;
+
+  if ([shown length] != length)
+    {
+      shown = [NSMutableData dataWithLength: length];
+      whole = YES;
+    }
+  if (IMChangedRows([now bitmapData], [shown mutableBytes], IM_ALTO_WIDTH, rows,
+                    &first, &count) && !whole)
+    {
+      NSRect screen = NSIsEmptyRect(_moving) ? [self screenRect] : _moving;
+      CGFloat line = screen.size.height / rows;
+
+      /* With the neighbors the filter reads from. */
+      [self setNeedsDisplayInRect: NSIntegralRect(NSMakeRect(screen.origin.x,
+        screen.origin.y + (first - 2) * line, screen.size.width, (count + 4) * line))];
+    }
+  if (whole)
     {
       [self setNeedsDisplay: YES];
     }

@@ -38,6 +38,16 @@ int main(void)
       IMCRTFrame(lit, glow, out, W, H, true);
       int line = H / 2 * 2 * W * 4 + W / 2 * 4;
       PASS(out[line + W * 4] < out[line] * 9 / 10, "scan lines have a darker gap");
+
+      /* Only what changed is drawn again. */
+      uint8_t now[W * H * 4] = { 0 }, shown[W * H * 4] = { 0 };
+      int first = -1, count = -1;
+      PASS(!IMChangedRows(now, shown, W, H, &first, &count), "nothing changed");
+      now[2 * W * 4] = 1;
+      now[5 * W * 4 + 7] = 1;
+      PASS(IMChangedRows(now, shown, W, H, &first, &count) && first == 2 && count == 4,
+        "the rows from the first to the last changed one");
+      PASS(!IMChangedRows(now, shown, W, H, &first, &count), "and they are remembered");
     }
   return 0;
 }

@@ -41,8 +41,11 @@ endif
 EMULATOR_INCLUDES := -I$(UPSTREAM)/Interim -I$(UPSTREAM)/InterimShared \
   -I$(UPSTREAM)/InterimPlatform -I$(UPSTREAM)/InterimHost
 # Upstream's own warning flags, so that it builds as its makers build it.
+# Its makers also optimize across files at link time; without that the
+# emulator needs about three times the CPU.
 ADDITIONAL_CPPFLAGS += -ISources -DC_CODE $(EMULATOR_INCLUDES)
-ADDITIONAL_CCFLAGS += -std=c++17 -Wall -O2
+ADDITIONAL_CCFLAGS += -std=c++17 -Wall -O2 -flto
+ADDITIONAL_LDFLAGS += -flto
 ADDITIONAL_OBJCFLAGS += -fobjc-arc -Wall -O2
 ADDITIONAL_OBJCCFLAGS += -fobjc-arc -std=c++17 -Wall -O2
 

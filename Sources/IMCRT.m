@@ -6,6 +6,8 @@
 
 #include "IMCRT.h"
 
+#include <string.h>
+
 #include <stdlib.h>
 
 /* How much of the afterglow is left after a thirtieth of a second.  The
@@ -109,4 +111,28 @@ bool IMCRTFrame(const uint8_t *lit, uint8_t *glow, uint8_t *out,
         }
     }
   return moving;
+}
+
+bool IMChangedRows(const uint8_t *now, uint8_t *shown, int width, int height,
+                   int *first, int *count)
+{
+  size_t row = (size_t)width * 4;
+  int top = 0, bottom = height;
+
+  while (top < height && memcmp(now + top * row, shown + top * row, row) == 0)
+    {
+      top++;
+    }
+  if (top == height)
+    {
+      return false;
+    }
+  while (memcmp(now + (bottom - 1) * row, shown + (bottom - 1) * row, row) == 0)
+    {
+      bottom--;
+    }
+  memcpy(shown + top * row, now + top * row, (size_t)(bottom - top) * row);
+  *first = top;
+  *count = bottom - top;
+  return true;
 }
