@@ -1,0 +1,75 @@
+
+Building in Unit
+This is gnustep-make 2.9.3. Type 'gmake print-gnustep-make-help' for help.
+Running in gnustep-make version 2 strict mode.
+Making all for test_tool helpText...
+Making all for test_tool resources...
+Making all for test_tool script...
+ Creating obj/resources.obj/../../Sources/...
+ Compiling file helpText.m ...
+ Creating obj/script.obj/../../Sources/...
+ Compiling file resources.m ...
+ Compiling file ../../Sources/IMResources.m ...
+ Compiling file script.m ...
+ Compiling file ../../Sources/IMResources.m ...
+ Linking test_tool resources ...
+ Linking test_tool helpText ...
+ Linking test_tool script ...
+Testing helpText.m...
+Running Unit/helpText.m...
+2026-12-28 00:56:59.225 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+2026-12-28 00:56:59.226 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+2026-12-28 00:56:59.226 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+2026-12-28 00:56:59.226 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+Passed test:     (2026-12-28 00:56:59.229 GMT) helpText.m:23 ... white space collapses, paragraphs break
+2026-12-28 00:56:59.229 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+Passed test:     (2026-12-28 00:56:59.229 GMT) helpText.m:25 ... the head is hidden
+2026-12-28 00:56:59.229 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+Passed test:     (2026-12-28 00:56:59.229 GMT) helpText.m:27 ... parts for the web and iOS apps are left out
+2026-12-28 00:56:59.229 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+2026-12-28 00:56:59.229 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+2026-12-28 00:56:59.229 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+Passed test:     (2026-12-28 00:56:59.229 GMT) helpText.m:29 ... numbered steps keep their number on the line
+2026-12-28 00:56:59.229 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+2026-12-28 00:56:59.229 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+2026-12-28 00:56:59.229 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+2026-12-28 00:56:59.229 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+2026-12-28 00:56:59.229 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+2026-12-28 00:56:59.229 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+2026-12-28 00:56:59.229 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+2026-12-28 00:56:59.229 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+2026-12-28 00:56:59.229 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+Passed test:     (2026-12-28 00:56:59.229 GMT) helpText.m:31 ... entities are decoded
+2026-12-28 00:56:59.230 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+Passed test:     (2026-12-28 00:56:59.229 GMT) helpText.m:33 ... drawings are left out
+2026-12-28 00:56:59.230 helpText[27136:27136] The font specified for NSFont, Inter-Medium, can't be found.
+Passed test:     (2026-12-28 00:56:59.230 GMT) helpText.m:34 ... broken input does not crash
+
+real	0m0.046s
+user	0m0.033s
+sys	0m0.012s
+Completed file:  helpText.m
+Testing resources.m...
+Running Unit/resources.m...
+Passed test:     (2026-12-28 00:56:59.278 GMT) resources.m:33 ... upstream is copied to the Library
+Passed test:     (2026-12-28 00:56:59.279 GMT) resources.m:39 ... a new version is copied
+Passed test:     (2026-12-28 00:56:59.280 GMT) resources.m:42 ... the tools are the new ones
+Passed test:     (2026-12-28 00:56:59.280 GMT) resources.m:44 ... what was downloaded stays
+Passed test:     (2026-12-28 00:56:59.280 GMT) resources.m:47 ... missing PROMs and packs are named
+Passed test:     (2026-12-28 00:56:59.280 GMT) resources.m:52 ... only packs that no site has are built
+Passed test:     (2026-12-28 00:56:59.280 GMT) resources.m:55 ... downloads can be removed
+
+real	0m0.034s
+user	0m0.025s
+sys	0m0.008s
+Completed file:  resources.m
+Testing script.m...
+Running Unit/script.m...
+Passed test:     (2026-12-28 00:56:59.329 GMT) script.m:54 ... a script that succeeds reports no error
+Passed test:     (2026-12-28 00:56:59.329 GMT) script.m:55 ... its output comes line by line
+*** -[GSCBufferString respondsToSelector:]: message sent to deallocated instance 0x7f3a7c09a368/System/Library/Tools/gnustep-tests: line 465: 27188 Aborted                 ./obj/script
+
+real	0m0.033s
+user	0m0.026s
+sys	0m0.009s
+Failed file:  script.m aborted without running all tests!

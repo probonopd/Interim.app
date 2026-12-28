@@ -217,6 +217,15 @@ enum { Width = 860, Height = 600, ListWidth = 260, PictureWidth = 150,
 {
   NSUInteger row = demo == nil ? NSNotFound : [shown indexOfObject: demo];
 
+  if (demo != nil && row == NSNotFound)
+    {
+      /* A demo that the filter hides: show all of them. */
+      [search setStringValue: @""];
+      [filter selectItemAtIndex: 1];
+      [self filter: nil];
+      row = [shown indexOfObject: demo];
+    }
+
   if (row == NSNotFound)
     {
       [table deselectAll: nil];

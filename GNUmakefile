@@ -41,9 +41,9 @@ EMULATOR_INCLUDES := -I$(UPSTREAM)/Interim -I$(UPSTREAM)/InterimShared \
   -I$(UPSTREAM)/InterimPlatform -I$(UPSTREAM)/InterimHost
 # Upstream's own warning flags, so that it builds as its makers build it.
 ADDITIONAL_CPPFLAGS += -ISources -DC_CODE $(EMULATOR_INCLUDES)
-ADDITIONAL_CCFLAGS += -std=c++17 -Wall
-ADDITIONAL_OBJCFLAGS += -fobjc-arc -Wall
-ADDITIONAL_OBJCCFLAGS += -fobjc-arc -std=c++17 -Wall
+ADDITIONAL_CCFLAGS += -std=c++17 -Wall -O2
+ADDITIONAL_OBJCFLAGS += -fobjc-arc -Wall -O2
+ADDITIONAL_OBJCCFLAGS += -fobjc-arc -std=c++17 -Wall -O2
 
 include $(GNUSTEP_MAKEFILES)/application.make
 

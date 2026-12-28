@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Simon Peter
+# SPDX-License-Identifier: BSD-2-Clause
+ADDITIONAL_CPPFLAGS += -I../../Sources -I../../Interim/cpp/Interim
+ADDITIONAL_OBJCFLAGS += -Wall
+ADDITIONAL_OBJCCFLAGS += -std=c++17 -Wall
+ADDITIONAL_OBJC_LIBS += -lgnustep-gui -ldispatch
+ADDITIONAL_TOOL_LIBS += -lgnustep-gui -ldispatch -lstdc++
+# The code under test is built as in the app, with ARC, which Testing.h
+# cannot be.
+resources_OBJC_FILES += ../../Sources/IMResources.m
+script_OBJC_FILES += ../../Sources/IMResources.m
+../../Sources/IMResources.m_FILE_FLAGS += -fobjc-arc

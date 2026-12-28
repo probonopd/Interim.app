@@ -29,6 +29,7 @@
 #include "session/SpeedText.hpp"
 #include "session/SystemName.hpp"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstring>
@@ -174,6 +175,9 @@ public:
 private:
   void play(size_t lane)
   {
+    const auto period = std::chrono::milliseconds(10);
+    auto next = std::chrono::steady_clock::now();
+
     while (running)
       {
         {
@@ -184,8 +188,10 @@ private:
               turns[lane]->step();
             }
         }
-        /* The pacer only owes the cycles of the time that went by. */
-        std::this_thread::sleep_for(std::chrono::milliseconds(4));
+        /* The pacer only owes the cycles of the time that went by.  A lane
+           that is behind starts its next step at once. */
+        next = std::max(next + period, std::chrono::steady_clock::now());
+        std::this_thread::sleep_until(next);
       }
   }
 };

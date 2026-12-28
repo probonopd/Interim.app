@@ -1,0 +1,22 @@
+Passed test:     (2026-12-28 00:56:59.229 GMT) helpText.m:23 ... white space collapses, paragraphs break
+Passed test:     (2026-12-28 00:56:59.229 GMT) helpText.m:25 ... the head is hidden
+Passed test:     (2026-12-28 00:56:59.229 GMT) helpText.m:27 ... parts for the web and iOS apps are left out
+Passed test:     (2026-12-28 00:56:59.229 GMT) helpText.m:29 ... numbered steps keep their number on the line
+Passed test:     (2026-12-28 00:56:59.229 GMT) helpText.m:31 ... entities are decoded
+Passed test:     (2026-12-28 00:56:59.229 GMT) helpText.m:33 ... drawings are left out
+Passed test:     (2026-12-28 00:56:59.230 GMT) helpText.m:34 ... broken input does not crash
+Completed file:  helpText.m
+Passed test:     (2026-12-28 00:56:59.278 GMT) resources.m:33 ... upstream is copied to the Library
+Passed test:     (2026-12-28 00:56:59.279 GMT) resources.m:39 ... a new version is copied
+Passed test:     (2026-12-28 00:56:59.280 GMT) resources.m:42 ... the tools are the new ones
+Passed test:     (2026-12-28 00:56:59.280 GMT) resources.m:44 ... what was downloaded stays
+Passed test:     (2026-12-28 00:56:59.280 GMT) resources.m:47 ... missing PROMs and packs are named
+Passed test:     (2026-12-28 00:56:59.280 GMT) resources.m:52 ... only packs that no site has are built
+Passed test:     (2026-12-28 00:56:59.280 GMT) resources.m:55 ... downloads can be removed
+Completed file:  resources.m
+Passed test:     (2026-12-28 00:56:59.329 GMT) script.m:54 ... a script that succeeds reports no error
+Passed test:     (2026-12-28 00:56:59.329 GMT) script.m:55 ... its output comes line by line
+Failed file:  script.m aborted without running all tests!
+
+     16 Passed tests
+      1 Failed file
