@@ -2,3 +2,8 @@
 obj/
 *.o
 *.d
+tests.log
+tests.sum
+Tests/Unit/Sources/
+oldtests.log
+oldtests.sum

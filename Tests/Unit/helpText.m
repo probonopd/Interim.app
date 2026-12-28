@@ -17,7 +17,13 @@ int main(void)
 {
   @autoreleasepool
     {
+      START_SET("help text")
+
       /* Fonts need the application and its display. */
+      if (getenv("DISPLAY") == NULL)
+        {
+          SKIP("no display")
+        }
       [NSApplication sharedApplication];
       PASS_EQUAL(render(@"<p>One   <b>two</b>\n three</p><p>four</p>"),
         @"One two three\nfour\n", "white space collapses, paragraphs break");
@@ -34,6 +40,8 @@ int main(void)
       PASS_EQUAL(render(@"middle, or Option+click (Alt+click)"),
         @"middle, or Alt+click", "keys are named as this app has them");
       PASS_RUNS(render(@"<p>broken <b"), "broken input does not crash");
+
+      END_SET("help text")
     }
   return 0;
 }

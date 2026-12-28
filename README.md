@@ -18,7 +18,7 @@ cd Interim.app && make
 sudo make install
 ```
 
-`make install` installs into the System domain. `make check` runs the tests and needs an X display.
+`make install` installs into the System domain. `make check` runs the tests; those that need an X display are skipped without one.
 
 ## Requirements
 
