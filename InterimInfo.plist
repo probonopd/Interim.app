@@ -1,0 +1,13 @@
+{
+  ApplicationName = "Interim";
+  ApplicationDescription = "Xerox Alto emulator";
+  ApplicationRelease = "0.1";
+  FullVersionID = "0.1";
+  CFBundleIdentifier = "io.github.gershwin-desktop.Interim";
+  CFBundleName = "Interim";
+  NSPrincipalClass = "NSApplication";
+  NSApplicationIcon = "Interim.png";
+  Authors = ("Simon Peter", "Interim by Diego Gomez Deck");
+  Copyright = "Copyright (c) 2026 Simon Peter. Interim is MIT licensed, (c) Diego Gomez Deck.";
+  URL = "https://github.com/probonopd/Interim.app";
+}

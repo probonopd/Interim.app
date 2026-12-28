@@ -1,0 +1,63 @@
+/*
+ * Copyright (c) 2026 Simon Peter
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
+
+#import <Foundation/Foundation.h>
+
+/* The points of the screen of one Alto. */
+#define IM_ALTO_WIDTH 606
+#define IM_ALTO_HEIGHT 808
+
+/* A command upstream offers to type for one Alto. */
+@interface IMCommand : NSObject
+@property (copy) NSString *label;
+@property (copy) NSString *text;
+@end
+
+/*
+ * The Altos of one demo, running on threads of their own.  All methods are to
+ * be called from the main thread.  Input goes to the focused Alto.
+ */
+@interface IMEmulation : NSObject
+/* "resources" holds runs, rooms and help; "restricted" the PROMs and packs.
+   On failure, nil and a reason. */
+- (instancetype) initWithResources: (NSString *)resources
+                        restricted: (NSString *)restricted
+                        identifier: (NSString *)identifier
+                         interface: (NSString *)interface
+                             error: (NSString **)error;
+- (void) stop;
+- (NSUInteger) machineCount;
+- (NSString *) labelOfMachine: (NSUInteger)machine;
+- (NSArray *) commandsOfMachine: (NSUInteger)machine;
+- (NSUInteger) focusedMachine;
+- (void) focusMachine: (NSUInteger)machine;
+
+- (void) setPaused: (BOOL)paused;
+- (BOOL) paused;
+- (void) setMuted: (BOOL)muted;
+
+- (void) altoKey: (int)key down: (BOOL)down;
+- (void) keysetKey: (int)key down: (BOOL)down;
+/* 0 RED, 1 BLUE, 2 YELLOW, as AltoKey's MouseButton. */
+- (void) mouseButton: (int)button down: (BOOL)down;
+/* Screen points of the focused Alto, origin top left. */
+- (void) moveMouseToX: (int)x y: (int)y;
+- (void) releaseAll;
+- (void) typeText: (NSString *)text;
+
+- (BOOL) isOff: (NSUInteger)machine;
+- (void) setPowerOfFocused: (BOOL)on;
+
+/* Fills width * height * 4 bytes of RGBA.  NO when the screen has not
+   changed since the last call. */
+- (BOOL) copyScreenOfMachine: (NSUInteger)machine into: (unsigned char *)bytes;
+/* nil, or why the machine halted. */
+- (NSString *) haltReasonOfMachine: (NSUInteger)machine;
+/* Such as "100 % of real time", nil while not yet measured. */
+- (NSString *) speedOfMachine: (NSUInteger)machine;
+- (NSUInteger) printedPages;
+- (NSData *) printedPagesPDF;
+@end

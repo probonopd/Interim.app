@@ -1,0 +1,4 @@
+/Interim.app/
+obj/
+*.o
+*.d

@@ -1,0 +1,348 @@
+/*
+ * Copyright (c) 2026 Simon Peter
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
+
+#import "IMHelpText.h"
+
+static NSString *IMDecodeEntities(NSString *text)
+{
+  if ([text rangeOfString: @"&"].location == NSNotFound)
+    {
+      return text;
+    }
+  static NSDictionary *named;
+  if (named == nil)
+    {
+      named = @{ @"amp": @"&", @"lt": @"<", @"gt": @">", @"quot": @"\"",
+                 @"apos": @"'", @"nbsp": @"\u00a0", @"mdash": @"\u2014",
+                 @"ndash": @"\u2013", @"times": @"\u00d7", @"larr": @"\u2190",
+                 @"rarr": @"\u2192", @"uarr": @"\u2191", @"darr": @"\u2193",
+                 @"hellip": @"\u2026", @"middot": @"\u00b7" };
+    }
+  NSMutableString *out = [NSMutableString string];
+  NSUInteger i = 0, length = [text length];
+
+  while (i < length)
+    {
+      unichar c = [text characterAtIndex: i];
+      NSRange end = c == '&'
+        ? [text rangeOfString: @";" options: 0
+                        range: NSMakeRange(i, MIN(length - i, 10))]
+        : NSMakeRange(NSNotFound, 0);
+
+      if (end.location == NSNotFound)
+        {
+          [out appendFormat: @"%C", c];
+          i++;
+          continue;
+        }
+      NSString *name = [text substringWithRange:
+                               NSMakeRange(i + 1, end.location - i - 1)];
+      NSString *value = [named objectForKey: name];
+      if (value == nil && [name hasPrefix: @"#"])
+        {
+          unsigned int code = 0;
+          NSString *digits = [name substringFromIndex: 1];
+          if ([digits hasPrefix: @"x"])
+            {
+              [[NSScanner scannerWithString: [digits substringFromIndex: 1]]
+                scanHexInt: &code];
+            }
+          else
+            {
+              code = (unsigned int)[digits intValue];
+            }
+          unichar u = (unichar)code;
+          value = [NSString stringWithCharacters: &u length: 1];
+        }
+      if (value == nil)
+        {
+          [out appendString: @"&"];
+          i++;
+          continue;
+        }
+      [out appendString: value];
+      i = end.location + 1;
+    }
+  return out;
+}
+
+static NSString *IMAttribute(NSString *tag, NSString *name)
+{
+  NSRange at = [tag rangeOfString: [name stringByAppendingString: @"=\""]];
+
+  if (at.location == NSNotFound)
+    {
+      return nil;
+    }
+  NSUInteger start = NSMaxRange(at);
+  NSRange end = [tag rangeOfString: @"\"" options: 0
+                             range: NSMakeRange(start, [tag length] - start)];
+  return end.location == NSNotFound ? nil
+    : [tag substringWithRange: NSMakeRange(start, end.location - start)];
+}
+
+@interface IMHelpRenderer : NSObject
+{
+@public
+  NSMutableAttributedString *out;
+  NSMutableArray *open;    /* one dictionary for each element that is open */
+  BOOL space;              /* a space is owed before the next word */
+  NSMutableArray *counters;
+}
+@end
+
+@implementation IMHelpRenderer
+
+/* Ends the paragraph, so that the next text starts on a new line. */
+- (void) newBlock
+{
+  NSString *text = [out string];
+
+  space = NO;
+  /* A heading right after a list marker stays on its line. */
+  if ([text length] > 0 && ![text hasSuffix: @"\n"] && ![text hasSuffix: @"\t"])
+    {
+      [out appendAttributedString:
+             [[NSAttributedString alloc] initWithString: @"\n"]];
+    }
+}
+
+- (NSDictionary *) attributes
+{
+  BOOL bold = NO, mono = NO;
+  float size = [NSFont systemFontSize];
+  float indent = 0;
+  NSColor *color = [NSColor textColor];
+
+  for (NSDictionary *element in open)
+    {
+      bold = bold || [[element objectForKey: @"bold"] boolValue];
+      mono = mono || [[element objectForKey: @"mono"] boolValue];
+      indent += [[element objectForKey: @"indent"] floatValue];
+      if ([element objectForKey: @"color"] != nil)
+        {
+          color = [element objectForKey: @"color"];
+        }
+    }
+  NSFont *font = mono ? [NSFont userFixedPitchFontOfSize: size]
+    : bold ? [NSFont boldSystemFontOfSize: size] : [NSFont systemFontOfSize: size];
+  NSMutableParagraphStyle *style =
+    [[NSParagraphStyle defaultParagraphStyle] mutableCopy];
+  [style setFirstLineHeadIndent: indent];
+  [style setHeadIndent: indent];
+  [style setParagraphSpacing: 4];
+
+  return @{ NSFontAttributeName: font, NSForegroundColorAttributeName: color,
+            NSParagraphStyleAttributeName: style };
+}
+
+- (void) append: (NSString *)text
+{
+  [out appendAttributedString: [[NSAttributedString alloc]
+    initWithString: text attributes: [self attributes]]];
+}
+
+/* HTML collapses white space. */
+- (void) text: (NSString *)raw
+{
+  NSCharacterSet *blank = [NSCharacterSet whitespaceAndNewlineCharacterSet];
+  NSArray *words = [raw componentsSeparatedByCharactersInSet: blank];
+  BOOL first = YES;
+
+  if ([raw length] > 0 && [blank characterIsMember: [raw characterAtIndex: 0]])
+    {
+      space = YES;
+    }
+  for (NSString *word in words)
+    {
+      if ([word length] == 0)
+        {
+          continue;
+        }
+      NSString *line = [out string];
+      if ((space || !first) && [line length] > 0 && ![line hasSuffix: @"\n"]
+          && ![line hasSuffix: @"\t"])
+        {
+          [self append: @" "];
+        }
+      [self append: IMDecodeEntities(word)];
+      first = NO;
+      space = NO;
+    }
+  if ([raw length] > 0
+      && [blank characterIsMember: [raw characterAtIndex: [raw length] - 1]])
+    {
+      space = YES;
+    }
+}
+@end
+
+NSAttributedString *IMHelpText(NSString *html)
+{
+  static NSSet *blocks, *hidden, *empty;
+  if (blocks == nil)
+    {
+      blocks = [NSSet setWithObjects: @"p", @"h1", @"h2", @"h3", @"h4", @"ul",
+                 @"ol", @"li", @"div", @"figure", @"details", @"summary",
+                 @"table", @"tr", @"section", @"body", nil];
+      hidden = [NSSet setWithObjects: @"head", @"style", @"script", @"svg", nil];
+      empty = [NSSet setWithObjects: @"br", @"hr", @"img", @"meta", @"link",
+                 @"input", @"rect", @"path", nil];
+    }
+  IMHelpRenderer *r = [[IMHelpRenderer alloc] init];
+  r->out = [[NSMutableAttributedString alloc] init];
+  r->open = [NSMutableArray array];
+  r->counters = [NSMutableArray array];
+
+  NSUInteger i = 0, length = [html length];
+  int hiddenDepth = 0;
+
+  while (i < length)
+    {
+      NSRange lt = [html rangeOfString: @"<" options: 0
+                                 range: NSMakeRange(i, length - i)];
+      if (lt.location == NSNotFound)
+        {
+          lt.location = length;
+        }
+      if (lt.location > i && hiddenDepth == 0)
+        {
+          [r text: [html substringWithRange: NSMakeRange(i, lt.location - i)]];
+        }
+      if (lt.location >= length)
+        {
+          break;
+        }
+      BOOL comment = [html length] - lt.location >= 4
+        && [[html substringWithRange: NSMakeRange(lt.location, 4)] isEqualToString: @"<!--"];
+      NSRange gt = [html rangeOfString: comment ? @"-->" : @">" options: 0
+                                 range: NSMakeRange(lt.location, length - lt.location)];
+      if (gt.location == NSNotFound)
+        {
+          break;
+        }
+      i = NSMaxRange(gt);
+      NSString *tag = [html substringWithRange:
+                              NSMakeRange(lt.location + 1, gt.location - lt.location - 1)];
+      if (comment || [tag hasPrefix: @"!"])
+        {
+          continue;
+        }
+      BOOL closing = [tag hasPrefix: @"/"];
+      if (closing)
+        {
+          tag = [tag substringFromIndex: 1];
+        }
+      BOOL selfClosed = [tag hasSuffix: @"/"];
+      NSString *name = [[[tag componentsSeparatedByCharactersInSet:
+                          [NSCharacterSet characterSetWithCharactersInString: @" \n\t/"]]
+                          firstObject] lowercaseString];
+
+      if (closing)
+        {
+          NSDictionary *element = [r->open lastObject];
+          if (element == nil)
+            {
+              continue;
+            }
+          BOOL was = [[element objectForKey: @"hidden"] boolValue];
+          [r->open removeLastObject];
+          if (was)
+            {
+              hiddenDepth--;
+              continue;
+            }
+          if ([name isEqualToString: @"ol"] || [name isEqualToString: @"ul"])
+            {
+              [r->counters removeLastObject];
+            }
+          if (hiddenDepth == 0 && [blocks containsObject: name])
+            {
+              [r newBlock];
+            }
+          continue;
+        }
+      if ([name isEqualToString: @"br"] && hiddenDepth == 0)
+        {
+          [r append: @"\n"];
+          r->space = NO;
+        }
+      if (selfClosed || [empty containsObject: name])
+        {
+          continue;
+        }
+
+      NSString *cls = IMAttribute(tag, @"class");
+      BOOL drop = [hidden containsObject: name]
+        || [cls isEqualToString: @"onlyWeb"] || [cls isEqualToString: @"onlyIOS"];
+      NSMutableDictionary *element = [NSMutableDictionary dictionary];
+
+      if (hiddenDepth == 0 && !drop && [blocks containsObject: name])
+        {
+          [r newBlock];
+        }
+      if (drop)
+        {
+          [element setObject: @YES forKey: @"hidden"];
+          hiddenDepth++;
+        }
+      if ([name hasPrefix: @"h"] && [name length] == 2)
+        {
+          [element setObject: @YES forKey: @"bold"];
+        }
+      if ([name isEqualToString: @"summary"])
+        {
+          [element setObject: @YES forKey: @"bold"];
+        }
+      if ([name isEqualToString: @"code"] || [name isEqualToString: @"samp"]
+          || [name isEqualToString: @"kbd"] || [name isEqualToString: @"button"])
+        {
+          [element setObject: @YES forKey: @"mono"];
+        }
+      if ([name isEqualToString: @"b"] || [name isEqualToString: @"strong"])
+        {
+          [element setObject: @YES forKey: @"bold"];
+          if ([cls isEqualToString: @"red"])
+            {
+              [element setObject: [NSColor colorWithCalibratedRed: 0.7 green: 0.1
+                                    blue: 0.1 alpha: 1] forKey: @"color"];
+            }
+          else if ([cls isEqualToString: @"yellow"])
+            {
+              [element setObject: [NSColor colorWithCalibratedRed: 0.6 green: 0.45
+                                    blue: 0 alpha: 1] forKey: @"color"];
+            }
+          else if ([cls isEqualToString: @"blue"])
+            {
+              [element setObject: [NSColor colorWithCalibratedRed: 0.1 green: 0.25
+                                    blue: 0.7 alpha: 1] forKey: @"color"];
+            }
+        }
+      if ([name isEqualToString: @"ol"] || [name isEqualToString: @"ul"])
+        {
+          [r->counters addObject: [NSMutableArray arrayWithObject:
+            [name isEqualToString: @"ol"] ? @1 : @0]];
+          [element setObject: @16 forKey: @"indent"];
+        }
+      [r->open addObject: element];
+      if ([name isEqualToString: @"li"] && hiddenDepth == 0 && !drop)
+        {
+          NSMutableArray *counter = [r->counters lastObject];
+          int n = [[counter firstObject] intValue];
+          if (n > 0)
+            {
+              [r append: [NSString stringWithFormat: @"%d.\t", n]];
+              [counter replaceObjectAtIndex: 0 withObject: @(n + 1)];
+            }
+          else
+            {
+              [r append: @"\u2022\t"];
+            }
+          r->space = NO;
+        }
+    }
+  return r->out;
+}

@@ -1,0 +1,322 @@
+/*
+ * Copyright (c) 2026 Simon Peter
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
+
+#import "IMScreenView.h"
+#import "IMKeyMap.h"
+#import "IMPreferences.h"
+
+NSString *const IMScreenFocused = @"IMScreenFocused";
+
+/* AltoKey's MouseButton. */
+enum { IMRed = 0, IMBlue = 1, IMYellow = 2 };
+
+/* The keys X reports for the two Shift keys, to tell them apart. */
+enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
+
+@implementation IMScreenView
+{
+  IMEmulation *emulation;
+  NSBitmapImageRep *bitmap;
+  NSMutableDictionary *pressed;   /* key code -> IMKey */
+  int buttons[3];                 /* host button -> Alto button */
+  BOOL leftShift, rightShift, control, hidden;
+  NSTrackingRectTag tracking;
+}
+
+@synthesize machine = _machine;
+
+- (instancetype) initWithEmulation: (IMEmulation *)e machine: (NSUInteger)m
+{
+  if ((self = [super initWithFrame:
+                 NSMakeRect(0, 0, IM_ALTO_WIDTH, IM_ALTO_HEIGHT)]) != nil)
+    {
+      emulation = e;
+      _machine = m;
+      pressed = [NSMutableDictionary dictionary];
+      bitmap = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes: NULL
+        pixelsWide: IM_ALTO_WIDTH pixelsHigh: IM_ALTO_HEIGHT
+        bitsPerSample: 8 samplesPerPixel: 4 hasAlpha: YES isPlanar: NO
+        colorSpaceName: NSCalibratedRGBColorSpace
+        bytesPerRow: IM_ALTO_WIDTH * 4 bitsPerPixel: 32];
+    }
+  return self;
+}
+
+- (BOOL) isFlipped
+{
+  return YES;
+}
+
+- (BOOL) isOpaque
+{
+  return YES;
+}
+
+- (BOOL) acceptsFirstResponder
+{
+  return YES;
+}
+
+- (BOOL) acceptsFirstMouse: (NSEvent *)event
+{
+  return YES;
+}
+
+- (BOOL) becomeFirstResponder
+{
+  [emulation focusMachine: _machine];
+  [[NSNotificationCenter defaultCenter]
+    postNotificationName: IMScreenFocused object: self];
+  return YES;
+}
+
+- (BOOL) resignFirstResponder
+{
+  [self forget];
+  return YES;
+}
+
+/* Releases whatever is held. */
+- (void) forget
+{
+  [pressed removeAllObjects];
+  leftShift = rightShift = control = NO;
+  [emulation releaseAll];
+}
+
+- (NSBitmapImageRep *) screenImage
+{
+  return bitmap;
+}
+
+- (void) refresh
+{
+  if ([emulation copyScreenOfMachine: _machine into: [bitmap bitmapData]])
+    {
+      [self setNeedsDisplay: YES];
+    }
+}
+
+/* Where the Alto's screen is in the view. */
+- (NSRect) screenRect
+{
+  NSSize size = [self bounds].size;
+  CGFloat scale = MIN(size.width / IM_ALTO_WIDTH, size.height / IM_ALTO_HEIGHT);
+
+  if ([[NSUserDefaults standardUserDefaults] boolForKey: IMPrefWholeScale]
+      && scale > 1)
+    {
+      scale = floor(scale);
+    }
+  CGFloat width = floor(IM_ALTO_WIDTH * scale), height = floor(IM_ALTO_HEIGHT * scale);
+
+  return NSMakeRect(floor((size.width - width) / 2),
+                    floor((size.height - height) / 2), width, height);
+}
+
+- (void) drawRect: (NSRect)dirty
+{
+  [[NSColor blackColor] set];
+  NSRectFill([self bounds]);
+  [[NSGraphicsContext currentContext]
+    setImageInterpolation: NSImageInterpolationHigh];
+  [bitmap drawInRect: [self screenRect] fromRect: NSZeroRect
+           operation: NSCompositeSourceOver fraction: 1
+      respectFlipped: YES hints: nil];
+}
+
+- (void) resetCursorRects
+{
+  if ([[NSUserDefaults standardUserDefaults] boolForKey: IMPrefHidePointer])
+    {
+      /* A cursor of nothing: the Alto draws its own. */
+      NSImage *empty = [[NSImage alloc] initWithSize: NSMakeSize(1, 1)];
+      NSCursor *none = [[NSCursor alloc] initWithImage: empty
+                                               hotSpot: NSZeroPoint];
+
+      [self addCursorRect: [self screenRect] cursor: none];
+    }
+}
+
+/* Keyboard */
+
+- (void) keyDown: (NSEvent *)event
+{
+  if (([event modifierFlags] & NSCommandKeyMask) != 0)
+    {
+      [super keyDown: event];
+      return;
+    }
+  if ([event isARepeat])
+    {
+      return;
+    }
+  NSString *characters = [event charactersIgnoringModifiers];
+  if ([characters length] == 0)
+    {
+      return;
+    }
+  IMKey key = IMKeyForCharacter([characters characterAtIndex: 0]);
+  if (key.kind == IMKeyNone)
+    {
+      return;
+    }
+  [pressed setObject: [NSValue valueWithBytes: &key objCType: @encode(IMKey)]
+              forKey: @([event keyCode])];
+  [self send: key down: YES];
+}
+
+- (void) keyUp: (NSEvent *)event
+{
+  NSValue *value = [pressed objectForKey: @([event keyCode])];
+  IMKey key;
+
+  if (value != nil)
+    {
+      [value getValue: &key];
+      [pressed removeObjectForKey: @([event keyCode])];
+      [self send: key down: NO];
+    }
+}
+
+- (void) send: (IMKey)key down: (BOOL)down
+{
+  if (key.kind == IMKeyAlto)
+    {
+      [emulation altoKey: key.code down: down];
+    }
+  else
+    {
+      [emulation keysetKey: key.code down: down];
+    }
+}
+
+- (void) flagsChanged: (NSEvent *)event
+{
+  NSUInteger flags = [event modifierFlags];
+  unsigned short code = [event keyCode];
+  BOOL shift = (flags & NSShiftKeyMask) != 0;
+  BOOL left = leftShift, right = rightShift;
+  NSUInteger mask = [[[NSUserDefaults standardUserDefaults]
+    stringForKey: IMPrefControlKey] isEqualToString: @"alternate"]
+    ? NSAlternateKeyMask : NSControlKeyMask;
+  BOOL ctrl = (flags & mask) != 0;
+
+  if (!shift)
+    {
+      left = right = NO;
+    }
+  else if (code == IMRightShiftCode)
+    {
+      right = !right;
+    }
+  else if (code == IMLeftShiftCode || (!left && !right))
+    {
+      left = !left;
+    }
+  if (left != leftShift)
+    {
+      [emulation altoKey: IMAltoShift() down: left];
+      leftShift = left;
+    }
+  if (right != rightShift)
+    {
+      [emulation altoKey: IMAltoRightShift() down: right];
+      rightShift = right;
+    }
+  if (ctrl != control)
+    {
+      [emulation altoKey: IMAltoControl() down: ctrl];
+      control = ctrl;
+    }
+}
+
+/* Mouse */
+
+- (void) follow: (NSEvent *)event
+{
+  NSPoint point = [self convertPoint: [event locationInWindow] fromView: nil];
+  NSRect screen = [self screenRect];
+  int x = (int)((point.x - screen.origin.x) * IM_ALTO_WIDTH / screen.size.width);
+  int y = (int)((point.y - screen.origin.y) * IM_ALTO_HEIGHT / screen.size.height);
+
+  [emulation moveMouseToX: MAX(0, MIN(x, IM_ALTO_WIDTH - 1))
+                        y: MAX(0, MIN(y, IM_ALTO_HEIGHT - 1))];
+}
+
+- (void) press: (int)host button: (int)alto event: (NSEvent *)event
+{
+  [[self window] makeFirstResponder: self];
+  [self follow: event];
+  buttons[host] = alto;
+  [emulation mouseButton: alto down: YES];
+}
+
+- (void) release: (int)host event: (NSEvent *)event
+{
+  [self follow: event];
+  [emulation mouseButton: buttons[host] down: NO];
+}
+
+- (void) mouseDown: (NSEvent *)event
+{
+  BOOL alt = ([event modifierFlags] & NSAlternateKeyMask) != 0
+    && [[NSUserDefaults standardUserDefaults] boolForKey: IMPrefAltClick];
+
+  [self press: 0 button: alt ? IMYellow : IMRed event: event];
+}
+
+- (void) mouseUp: (NSEvent *)event
+{
+  [self release: 0 event: event];
+}
+
+- (void) otherMouseDown: (NSEvent *)event
+{
+  [self press: 1 button: IMYellow event: event];
+}
+
+- (void) otherMouseUp: (NSEvent *)event
+{
+  [self release: 1 event: event];
+}
+
+- (void) rightMouseDown: (NSEvent *)event
+{
+  [self press: 2 button: IMBlue event: event];
+}
+
+- (void) rightMouseUp: (NSEvent *)event
+{
+  [self release: 2 event: event];
+}
+
+- (void) mouseMoved: (NSEvent *)event
+{
+  NSPoint point = [self convertPoint: [event locationInWindow] fromView: nil];
+
+  if (NSPointInRect(point, [self bounds])
+      && [emulation focusedMachine] == _machine)
+    {
+      [self follow: event];
+    }
+}
+
+- (void) mouseDragged: (NSEvent *)event
+{
+  [self follow: event];
+}
+
+- (void) otherMouseDragged: (NSEvent *)event
+{
+  [self follow: event];
+}
+
+- (void) rightMouseDragged: (NSEvent *)event
+{
+  [self follow: event];
+}
+@end

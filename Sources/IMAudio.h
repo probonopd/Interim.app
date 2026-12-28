@@ -1,0 +1,44 @@
+/*
+ * Copyright (c) 2026 Simon Peter
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
+
+#ifndef IMAudio_h
+#define IMAudio_h
+
+#include "audio/AudioSink.hpp"
+#include "audio/LockedAudioSink.hpp"
+#include "audio/ResamplingAudioSink.hpp"
+
+#include <atomic>
+#include <thread>
+
+/*
+ * Plays what the focused Alto writes, on a thread of its own: ALSA on Linux,
+ * OSS on the BSDs.  A machine without a usable device runs silently.
+ */
+class IMAudio {
+public:
+  IMAudio();
+  ~IMAudio();
+  IMAudio(const IMAudio &) = delete;
+  IMAudio &operator=(const IMAudio &) = delete;
+
+  /* Where the focused Alto writes its samples. */
+  AudioSink *sink();
+  void setMuted(bool muted);
+
+private:
+  static constexpr int RATE = 48000;
+
+  ResamplingAudioSink _resampler;
+  LockedAudioSink     _locked;
+  std::atomic<bool>   _muted;
+  std::atomic<bool>   _stop;
+  std::thread         _thread;
+
+  void play();
+};
+
+#endif
