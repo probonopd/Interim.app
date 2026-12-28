@@ -114,6 +114,8 @@
            identifier: demo.identifier
             interface: [[NSUserDefaults standardUserDefaults]
                          stringForKey: IMPrefInterface]
+              station: [[NSUserDefaults standardUserDefaults]
+                         stringForKey: IMPrefStation]
                 error: &error];
   if (emulation == nil)
     {

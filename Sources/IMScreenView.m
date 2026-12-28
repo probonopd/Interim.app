@@ -133,7 +133,22 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
   if ([[NSUserDefaults standardUserDefaults] boolForKey: IMPrefHidePointer])
     {
       /* A cursor of nothing: the Alto draws its own. */
-      NSImage *empty = [[NSImage alloc] initWithSize: NSMakeSize(1, 1)];
+      /* X needs real, clear pixels to make a cursor from. */
+      NSImage *empty = [[NSImage alloc] initWithSize: NSMakeSize(16, 16)];
+      NSBitmapImageRep *clear = [[NSBitmapImageRep alloc]
+        initWithBitmapDataPlanes: NULL
+                      pixelsWide: 16
+                      pixelsHigh: 16
+                   bitsPerSample: 8
+                 samplesPerPixel: 4
+                        hasAlpha: YES
+                        isPlanar: NO
+                  colorSpaceName: NSDeviceRGBColorSpace
+                     bytesPerRow: 0
+                    bitsPerPixel: 0];
+
+      memset([clear bitmapData], 0, [clear bytesPerRow] * 16);
+      [empty addRepresentation: clear];
       NSCursor *none = [[NSCursor alloc] initWithImage: empty
                                                hotSpot: NSZeroPoint];
 

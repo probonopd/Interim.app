@@ -134,6 +134,9 @@ static NSString *IMAttribute(NSString *tag, NSString *name)
   [style setFirstLineHeadIndent: indent];
   [style setHeadIndent: indent];
   [style setParagraphSpacing: 4];
+  /* The default stops are so close that "2." can jump to the second one. */
+  [style setTabStops: @[[[NSTextTab alloc] initWithType: NSLeftTabStopType
+                                             location: indent + 20]]];
 
   return @{ NSFontAttributeName: font, NSForegroundColorAttributeName: color,
             NSParagraphStyleAttributeName: style };
@@ -196,6 +199,18 @@ NSAttributedString *IMHelpText(NSString *html)
   r->out = [[NSMutableAttributedString alloc] init];
   r->open = [NSMutableArray array];
   r->counters = [NSMutableArray array];
+
+  /* The help is written for upstream's own apps.  Name the keys and panels
+     that exist here. */
+  NSArray *rewrites = @[
+    @[@"Option+click (Alt+click)", @"Alt+click"],
+    @[@"Option+click", @"Alt+click"],
+    @[@", or its panel in the iOS app", @""]];
+  for (NSArray *rewrite in rewrites)
+    {
+      html = [html stringByReplacingOccurrencesOfString: rewrite[0]
+                                             withString: rewrite[1]];
+    }
 
   NSUInteger i = 0, length = [html length];
   int hiddenDepth = 0;

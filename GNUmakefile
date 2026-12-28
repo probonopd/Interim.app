@@ -31,7 +31,7 @@ Interim_OBJC_FILES = main.m Sources/IMHelpText.m Sources/IMResources.m \
 Interim_OBJCC_FILES = Sources/IMCatalogue.mm Sources/IMEmulation.mm \
 	Sources/IMKeyMap.mm Sources/IMAudio.mm
 Interim_CC_FILES = $(UPSTREAM_SOURCES)
-Interim_RESOURCE_FILES = Icons/Interim.png
+Interim_RESOURCE_FILES = Icons/Interim.png Help
 Interim_GUI_LIBS = -lz -lstdc++ -lpthread -ldispatch
 ifeq ($(shell uname -s),Linux)
 Interim_GUI_LIBS += -lasound

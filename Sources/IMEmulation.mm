@@ -14,6 +14,7 @@
 #include "files/ROMFolderPROMs.hpp"
 #include "files/RunFolderFiles.hpp"
 #include "network/BroadcastInterface.hpp"
+#include "HostAddress.hpp"
 #include "network/UDPEncapsulation.hpp"
 #include "printing/PrintedPagesPDF.hpp"
 #include "room/LaneLocks.hpp"
@@ -33,6 +34,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstring>
+#include <random>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -98,17 +100,28 @@ public:
 class Altos {
 public:
   Altos(const Room &room, const std::string &restricted,
-        const std::string &interface)
+        const std::string &interface, const std::string &station)
     : clock(&steady),
       locks(static_cast<int>(room.lanes().size())),
       running(true)
   {
+    const bool onCable = room.size() == 1 && room.machine(0).run().isOnUDPCable();
+
     for (int i = 0; i < room.size(); i++)
       {
-        machines.push_back(std::make_unique<Machine>(room.machine(i).run(),
-                                                     restricted, &clock));
+        const Run &run = room.machine(i).run();
+
+        if (onCable)
+          {
+            machines.push_back(std::make_unique<Machine>(
+              run.onHostAddress(stationFor(station)), restricted, &clock));
+          }
+        else
+          {
+            machines.push_back(std::make_unique<Machine>(run, restricted, &clock));
+          }
       }
-    if (room.size() == 1 && room.machine(0).run().isOnUDPCable())
+    if (onCable)
       {
         const BroadcastInterface chosen = BroadcastInterface::onThisMachine(interface);
 
@@ -173,6 +186,20 @@ public:
   std::atomic<bool> running;
 
 private:
+  /* Two Altos on one cable must not share a number, so an unset one is
+     random. */
+  static int stationFor(const std::string &station)
+  {
+    if (HostAddress::isHostAddress(station))
+      {
+        return HostAddress::of(station);
+      }
+    std::random_device random;
+
+    return HostAddress::FIRST
+      + static_cast<int>(random() % (HostAddress::LAST - HostAddress::FIRST + 1));
+  }
+
   void play(size_t lane)
   {
     const auto period = std::chrono::milliseconds(10);
@@ -210,6 +237,7 @@ private:
                         restricted: (NSString *)restricted
                         identifier: (NSString *)identifier
                          interface: (NSString *)interface
+                           station: (NSString *)station
                              error: (NSString **)error
 {
   if ((self = [super init]) == nil)
@@ -244,7 +272,8 @@ private:
         }
       altos = std::make_unique<Altos>(*room,
                                       [restricted fileSystemRepresentation],
-                                      [interface ?: @"" UTF8String]);
+                                      [interface ?: @"" UTF8String],
+                                      [station ?: @"" UTF8String]);
     }
   catch (const std::exception &e)
     {

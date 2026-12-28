@@ -12,7 +12,8 @@ extern NSString *const IMPrefHidePointer;  /* BOOL */
 extern NSString *const IMPrefSound;        /* BOOL */
 extern NSString *const IMPrefControlKey;   /* "control" or "alternate" */
 extern NSString *const IMPrefAltClick;     /* BOOL: Alt and click is YELLOW */
-extern NSString *const IMPrefInterface;    /* "" for automatic */
+extern NSString *const IMPrefInterface;
+extern NSString *const IMPrefStation;    /* "" for automatic */
 /* Posted when a preference changed. */
 extern NSString *const IMPreferencesChanged;
 

@@ -23,8 +23,9 @@ static NSString *IMString(const std::string &s)
 
 namespace {
 
-/* Upstream's help tells how to fetch the disks by hand, which the app does
-   itself. */
+/* Upstream's help is written for its own apps: it tells how to fetch the disks
+   by hand, which this app does itself, and names phone gestures and keys.
+   Pages of ours in the bundle's Help folder take their place. */
 class HelpFiles : public RunFolder {
 public:
   explicit HelpFiles(const std::string &folder) : files(folder) {}
@@ -33,7 +34,17 @@ public:
 
   std::string text(const std::string &name) const override
   {
-    return name == "shared/disks.html" ? "" : files.text(name);
+    if (name == "shared/disks.html")
+      {
+        return "";
+      }
+    NSString *own = [[[[NSBundle mainBundle] resourcePath]
+      stringByAppendingPathComponent: @"Help"]
+      stringByAppendingPathComponent: [NSString stringWithUTF8String: name.c_str()]];
+    NSString *text = [NSString stringWithContentsOfFile: own
+                                               encoding: NSUTF8StringEncoding
+                                                  error: NULL];
+    return text != nil ? std::string([text UTF8String]) : files.text(name);
   }
 
 private:
@@ -104,6 +115,12 @@ private:
             }
         }
       demo.packs = packs;
+      if ([demo.identifier isEqualToString: @"runs/cable-diag.json"])
+        {
+          demo.summary = @"The diagnostics disk on an Ethernet cable that joins two "
+            @"computers of a local network: open it on both and move a file "
+            @"between them with FTP";
+        }
       if (!room.screenshot().empty())
         {
           demo.screenshot = [resources stringByAppendingPathComponent:

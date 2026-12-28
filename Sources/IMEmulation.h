@@ -22,11 +22,13 @@
  */
 @interface IMEmulation : NSObject
 /* "resources" holds runs, rooms and help; "restricted" the PROMs and packs.
-   On failure, nil and a reason. */
+   "station" is the Ethernet host address of an Alto on the network cable, in
+   octal, empty for a random one.  On failure, nil and a reason. */
 - (instancetype) initWithResources: (NSString *)resources
                         restricted: (NSString *)restricted
                         identifier: (NSString *)identifier
                          interface: (NSString *)interface
+                           station: (NSString *)station
                              error: (NSString **)error;
 - (void) stop;
 - (NSUInteger) machineCount;

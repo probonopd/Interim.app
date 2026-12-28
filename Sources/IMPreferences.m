@@ -17,6 +17,7 @@ NSString *const IMPrefSound = @"IMSound";
 NSString *const IMPrefControlKey = @"IMControlKey";
 NSString *const IMPrefAltClick = @"IMAltClickYellow";
 NSString *const IMPrefInterface = @"IMNetworkInterface";
+NSString *const IMPrefStation = @"IMStationNumber";
 NSString *const IMPreferencesChanged = @"IMPreferencesChanged";
 
 void IMRegisterDefaults(void)
@@ -24,7 +25,7 @@ void IMRegisterDefaults(void)
   [[NSUserDefaults standardUserDefaults] registerDefaults:
     @{ IMPrefWholeScale: @NO, IMPrefHidePointer: @YES, IMPrefSound: @YES,
        IMPrefControlKey: @"control", IMPrefAltClick: @YES,
-       IMPrefInterface: @"" }];
+       IMPrefInterface: @"", IMPrefStation: @"" }];
 }
 
 static NSArray *IMInterfaces(void)
@@ -130,7 +131,12 @@ enum { Width = 420, LabelWidth = 130 };
 {
   NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
   CGFloat y;
-  CGFloat height = 330;
+  /* The rows below, so that the last one keeps the bottom margin. */
+  CGFloat height = IM_TOP_MARGIN + IM_CHECKBOX_HEIGHT
+    + 2 * (IM_SPACE_8 + IM_CHECKBOX_HEIGHT)
+    + (IM_SPACE_16 + IM_CHECKBOX_HEIGHT) + 2 * (IM_SPACE_16 + IM_FIELD_HEIGHT)
+    + (IM_SPACE_8 + IM_FIELD_HEIGHT) + (IM_SPACE_20 + IM_LINE_HEIGHT) + (IM_SPACE_12 + IM_BUTTON_HEIGHT)
+    + IM_BOTTOM_MARGIN;
 
   window = IMWindow(NSMakeSize(Width, height), @"Preferences",
                     NSTitledWindowMask | NSClosableWindowMask);
@@ -162,6 +168,17 @@ enum { Width = 420, LabelWidth = 130 };
     }
   NSUInteger at = [interfaces indexOfObject: [defaults stringForKey: IMPrefInterface]];
   [network selectItemAtIndex: at == NSNotFound ? 0 : at + 1];
+
+  y -= IM_SPACE_8 + IM_FIELD_HEIGHT;
+  [self heading: @"Station Number:" y: y];
+  NSTextField *station = [[NSTextField alloc] initWithFrame:
+    NSMakeRect(IM_SIDE_MARGIN + LabelWidth + IM_SPACE_8, y, IM_BUTTON_WIDTH,
+               IM_FIELD_HEIGHT)];
+  [station setStringValue: [defaults stringForKey: IMPrefStation]];
+  [[station cell] setPlaceholderString: @"Random"];
+  [station setToolTip: @"This Alto on the network cable, octal 1 to 375."];
+  [station setDelegate: (id)self];
+  [[window contentView] addSubview: station];
 
   y -= IM_SPACE_20 + IM_LINE_HEIGHT;
   [self heading: @"Disks:" y: y];
@@ -214,6 +231,19 @@ enum { Width = 420, LabelWidth = 130 };
     setObject: at <= 0 ? @"" : [interfaces objectAtIndex: at - 1]
        forKey: IMPrefInterface];
   [self changed];
+}
+
+- (void) controlTextDidChange: (NSNotification *)notification
+{
+  NSString *text = [[notification object] stringValue];
+  char *end = NULL;
+  long number = strtol([text UTF8String], &end, 8);
+
+  /* Anything else means a random number. */
+  BOOL valid = [text length] > 0 && *end == '\0' && number >= 1 && number <= 0375;
+
+  [[NSUserDefaults standardUserDefaults] setObject: valid ? text : @""
+                                            forKey: IMPrefStation];
 }
 
 - (void) reveal: (id)sender

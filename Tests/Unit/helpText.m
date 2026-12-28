@@ -31,6 +31,8 @@ int main(void)
         @"a <b> & A \u2014", "entities are decoded");
       PASS_EQUAL(render(@"<svg viewBox=\"0 0 1 1\"><rect x=\"1\"/></svg>z"), @"z",
         "drawings are left out");
+      PASS_EQUAL(render(@"middle, or Option+click (Alt+click)"),
+        @"middle, or Alt+click", "keys are named as this app has them");
       PASS_RUNS(render(@"<p>broken <b"), "broken input does not crash");
     }
   return 0;
