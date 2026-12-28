@@ -40,6 +40,29 @@ int main(void)
       PASS_EQUAL(render(@"middle, or Option+click (Alt+click)"),
         @"middle, or Alt+click", "keys are named as this app has them");
       PASS_RUNS(render(@"<p>broken <b"), "broken input does not crash");
+      NSAttributedString *typed =
+        IMHelpText(@"<button>Type <code>Mesa beads</code></button>");
+      PASS(![[[typed attributesAtIndex: 0 effectiveRange: NULL]
+               objectForKey: NSFontAttributeName] isFixedPitch]
+           && [[[typed attributesAtIndex: 5 effectiveRange: NULL]
+                 objectForKey: NSFontAttributeName] isFixedPitch],
+        "only what is to be typed is in fixed pitch");
+
+      NSString *section = IMInterviewsHTML(@[
+        @{ @"title": @"A & B", @"year": @1977,
+           @"transcript": @"https://example.org/a.pdf", @"pages": @[@4],
+           @"video": @"xyz", @"seconds": @2344 }]);
+      NSAttributedString *links = IMHelpText(section);
+      NSString *shownLinks = [links string];
+      PASS([shownLinks rangeOfString:
+             @"A & B (1977): transcript page 4, video at 39:04"].length > 0,
+        "interviews list their pages and the time in the video");
+      NSURL *at = [links attribute: NSLinkAttributeName
+        atIndex: [shownLinks rangeOfString: @"video at"].location
+        effectiveRange: NULL];
+      PASS_EQUAL([at absoluteString],
+        @"https://www.youtube.com/watch?v=xyz&t=2344s", "which can be clicked");
+      PASS_EQUAL(IMInterviewsHTML(@[]), @"", "nothing known, nothing shown");
 
       END_SET("help text")
     }

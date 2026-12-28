@@ -8,6 +8,7 @@
 #import "IMResources.h"
 
 extern NSString *const IMPrefWholeScale;   /* BOOL */
+extern NSString *const IMPrefCRT;          /* BOOL: the screen looks like the tube */
 extern NSString *const IMPrefHidePointer;  /* BOOL */
 extern NSString *const IMPrefSound;        /* BOOL */
 extern NSString *const IMPrefDeskSounds;   /* BOOL */

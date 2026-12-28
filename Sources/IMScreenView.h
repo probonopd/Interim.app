@@ -15,6 +15,11 @@
 /* Redraws if the Alto's screen changed. */
 - (void) refresh;
 - (NSBitmapImageRep *) screenImage;
+/* While the view moves, where to draw the Alto's screen, and quickly; empty
+   when at rest. */
+@property (nonatomic) NSRect moving;
+/* Where the Alto's screen is in the view when at rest. */
+- (NSRect) screenRect;
 @end
 
 /* Posted when a screen took the focus. */

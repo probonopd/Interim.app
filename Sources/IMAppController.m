@@ -214,6 +214,10 @@
       return machine != nil
         && [[NSUserDefaults standardUserDefaults] boolForKey: IMPrefDesk];
     }
+  if (action == @selector(chooseSpeed:))
+    {
+      [item setState: [[machine emulation] speed] == [item tag] ? NSOnState : NSOffState];
+    }
   if (action == @selector(togglePause:))
     {
       [item setTitle: [[machine emulation] paused] ? @"Resume" : @"Pause"];
@@ -254,6 +258,11 @@
 - (void) toggleClose: (id)sender
 {
   [machine toggleClose: sender];
+}
+
+- (void) chooseSpeed: (id)sender
+{
+  [machine setSpeed: [sender tag]];
 }
 
 - (void) togglePause: (id)sender
@@ -309,6 +318,7 @@
       [scroll setAutoresizingMask: NSViewWidthSizable | NSViewHeightSizable];
       helpText = [[NSTextView alloc] initWithFrame: [[scroll contentView] bounds]];
       [helpText setEditable: NO];
+      [helpText setDelegate: IMLinkOpener()];
       [helpText setVerticallyResizable: YES];
       [helpText setAutoresizingMask: NSViewWidthSizable];
       [helpText setMaxSize: NSMakeSize(1e7, 1e7)];

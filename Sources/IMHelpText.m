@@ -84,6 +84,117 @@ static NSString *IMAttribute(NSString *tag, NSString *name)
     : [tag substringWithRange: NSMakeRange(start, end.location - start)];
 }
 
+static NSString *IMEscape(NSString *text)
+{
+  text = [text stringByReplacingOccurrencesOfString: @"&" withString: @"&amp;"];
+  text = [text stringByReplacingOccurrencesOfString: @"<" withString: @"&lt;"];
+  return [text stringByReplacingOccurrencesOfString: @">" withString: @"&gt;"];
+}
+
+static NSString *IMLink(NSString *url, NSString *text)
+{
+  return [NSString stringWithFormat: @"<a href=\"%@\">%@</a>",
+           IMEscape(url), IMEscape(text)];
+}
+
+NSString *IMInterviewsHTML(NSArray *sources)
+{
+  if ([sources count] == 0)
+    {
+      return @"";
+    }
+  NSMutableString *html = [NSMutableString
+    stringWithString: @"<h3>From the people who made it</h3><ul>"];
+
+  for (NSDictionary *source in sources)
+    {
+      NSMutableArray *links = [NSMutableArray array];
+      NSString *transcript = [source objectForKey: @"transcript"];
+      NSString *record = [source objectForKey: @"record"];
+      id video = [source objectForKey: @"video"];
+      id seconds = [source objectForKey: @"seconds"];
+
+      if (transcript != nil)
+        {
+          NSArray *pages = [source objectForKey: @"pages"];
+
+          for (NSNumber *page in pages)
+            {
+              [links addObject: IMLink(
+                [NSString stringWithFormat: @"%@#page=%@", transcript, page],
+                [NSString stringWithFormat: @"transcript page %@", page])];
+            }
+          if ([pages count] == 0)
+            {
+              [links addObject: IMLink(transcript, @"transcript")];
+            }
+        }
+      if (record != nil)
+        {
+          [links addObject: IMLink(record, @"museum record")];
+        }
+      if ([video isKindOfClass: [NSString class]])
+        {
+          NSString *url = [NSString stringWithFormat:
+                            @"https://www.youtube.com/watch?v=%@", video];
+          NSString *label = @"video";
+
+          if ([seconds isKindOfClass: [NSNumber class]])
+            {
+              int at = [seconds intValue];
+
+              url = [url stringByAppendingFormat: @"&t=%ds", at];
+              label = [NSString stringWithFormat: @"video at %d:%02d",
+                                at / 60, at % 60];
+            }
+          [links addObject: IMLink(url, label)];
+        }
+      NSString *title = [source objectForKey: @"title"];
+      NSNumber *year = [source objectForKey: @"year"];
+      BOOL dated = [year isKindOfClass: [NSNumber class]]
+        && [title rangeOfString: [year description]].length == 0;
+
+      [html appendFormat: @"<li>%@%@: %@</li>", IMEscape(title),
+        dated
+          ? [NSString stringWithFormat: @" (%@)", year] : @"",
+        [links componentsJoinedByString: @", "]];
+    }
+  [html appendString: @"</ul>"];
+  return html;
+}
+
+@interface IMOpener : NSObject <NSTextViewDelegate>
+@end
+
+@implementation IMOpener
+- (BOOL) textView: (NSTextView *)view clickedOnLink: (id)link
+          atIndex: (NSUInteger)index
+{
+  if (![[NSWorkspace sharedWorkspace] openURL: link])
+    {
+      [[NSPasteboard generalPasteboard] declareTypes: @[NSStringPboardType]
+                                               owner: nil];
+      [[NSPasteboard generalPasteboard] setString: [link absoluteString]
+                                          forType: NSStringPboardType];
+      NSRunAlertPanel(@"No web browser could open the link",
+        @"%@\n\nThe address has been copied.", @"OK", nil, nil,
+        [link absoluteString]);
+    }
+  return YES;
+}
+@end
+
+id <NSTextViewDelegate> IMLinkOpener(void)
+{
+  static IMOpener *opener;
+
+  if (opener == nil)
+    {
+      opener = [[IMOpener alloc] init];
+    }
+  return opener;
+}
+
 @interface IMHelpRenderer : NSObject
 {
 @public
@@ -116,12 +227,14 @@ static NSString *IMAttribute(NSString *tag, NSString *name)
   float size = [NSFont systemFontSize];
   float indent = 0;
   NSColor *color = [NSColor textColor];
+  NSURL *link = nil;
 
   for (NSDictionary *element in open)
     {
       bold = bold || [[element objectForKey: @"bold"] boolValue];
       mono = mono || [[element objectForKey: @"mono"] boolValue];
       indent += [[element objectForKey: @"indent"] floatValue];
+      link = [element objectForKey: @"link"] ?: link;
       if ([element objectForKey: @"color"] != nil)
         {
           color = [element objectForKey: @"color"];
@@ -138,8 +251,19 @@ static NSString *IMAttribute(NSString *tag, NSString *name)
   [style setTabStops: @[[[NSTextTab alloc] initWithType: NSLeftTabStopType
                                              location: indent + 20]]];
 
-  return @{ NSFontAttributeName: font, NSForegroundColorAttributeName: color,
-            NSParagraphStyleAttributeName: style };
+  NSMutableDictionary *attributes = [@{ NSFontAttributeName: font,
+    NSForegroundColorAttributeName: color,
+    NSParagraphStyleAttributeName: style } mutableCopy];
+  if (link != nil)
+    {
+      [attributes setObject: link forKey: NSLinkAttributeName];
+      [attributes setObject: @(NSUnderlineStyleSingle)
+                     forKey: NSUnderlineStyleAttributeName];
+      [attributes setObject: [NSColor colorWithCalibratedRed: 0.1 green: 0.25
+                                                        blue: 0.7 alpha: 1]
+                     forKey: NSForegroundColorAttributeName];
+    }
+  return attributes;
 }
 
 - (void) append: (NSString *)text
@@ -169,7 +293,20 @@ static NSString *IMAttribute(NSString *tag, NSString *name)
       if ((space || !first) && [line length] > 0 && ![line hasSuffix: @"\n"]
           && ![line hasSuffix: @"\t"])
         {
+          NSUInteger end = [out length];
+
           [self append: @" "];
+          /* The space before a link is not part of it. */
+          if (end > 0 && [out attribute: NSLinkAttributeName atIndex: end - 1
+                             effectiveRange: NULL] == nil
+              && [out attribute: NSLinkAttributeName atIndex: end
+                 effectiveRange: NULL] != nil)
+            {
+              NSRange at = NSMakeRange(end, 1);
+
+              [out removeAttribute: NSLinkAttributeName range: at];
+              [out removeAttribute: NSUnderlineStyleAttributeName range: at];
+            }
         }
       [self append: IMDecodeEntities(word)];
       first = NO;
@@ -304,6 +441,16 @@ NSAttributedString *IMHelpText(NSString *html)
           [element setObject: @YES forKey: @"hidden"];
           hiddenDepth++;
         }
+      NSString *href = [name isEqualToString: @"a"]
+        ? IMAttribute(tag, @"href") : nil;
+      if ([href hasPrefix: @"https://"] || [href hasPrefix: @"http://"])
+        {
+          NSURL *url = [NSURL URLWithString: IMDecodeEntities(href)];
+          if (url != nil)
+            {
+              [element setObject: url forKey: @"link"];
+            }
+        }
       if ([name hasPrefix: @"h"] && [name length] == 2)
         {
           [element setObject: @YES forKey: @"bold"];
@@ -312,8 +459,10 @@ NSAttributedString *IMHelpText(NSString *html)
         {
           [element setObject: @YES forKey: @"bold"];
         }
+      /* Upstream's buttons read "Type <code>...</code>": only the code is
+         typed. */
       if ([name isEqualToString: @"code"] || [name isEqualToString: @"samp"]
-          || [name isEqualToString: @"kbd"] || [name isEqualToString: @"button"])
+          || [name isEqualToString: @"kbd"])
         {
           [element setObject: @YES forKey: @"mono"];
         }

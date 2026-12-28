@@ -1,0 +1,1153 @@
+{
+ "rooms/network-bravo-print.json": [
+  {
+   "title": "CHM Live: Yesterday's Computer of Tomorrow: The Xerox Alto (full event)",
+   "video": "4m_GhapEBLQ",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Tom Malloy, part 2 of 2 (catalog description: Bravo and BravoX; transcript not read)",
+   "video": "YaPGv3hW6zw",
+   "seconds": null
+  },
+  {
+   "title": "Yesterday's Computer of Tomorrow: The Xerox Alto | Bravo Demo",
+   "video": "q_Na1SJXSBg",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Bert Sutherland",
+   "year": 2017,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/02/102738279-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102738279",
+   "pages": [
+    43
+   ],
+   "video": "NZJxwzVx5BY",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Butler Lampson (2006)",
+   "year": 2006,
+   "transcript": "https://archive.computerhistory.org/resources/text/Oral_History/Lampson_Butler/102658024.05.01.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102658024",
+   "pages": [
+    36,
+    52
+   ],
+   "video": null,
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Butler Lampson (2018)",
+   "year": 2018,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/05/102780975-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102780975",
+   "pages": [
+    13,
+    18
+   ],
+   "video": null,
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Charles Simonyi",
+   "year": 2008,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2015/06/102702232-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102702232",
+   "pages": [
+    20,
+    21,
+    22
+   ],
+   "video": null,
+   "seconds": null
+  },
+  {
+   "title": "Oral history of J Strother Moore, part 1 of 2",
+   "year": 2018,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/01/102740449-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102740449",
+   "pages": [
+    20
+   ],
+   "video": null,
+   "seconds": null
+  }
+ ],
+ "rooms/network-mail.json": [
+  {
+   "title": "CHM Live: Yesterday's Computer of Tomorrow: The Xerox Alto (full event)",
+   "video": "4m_GhapEBLQ",
+   "seconds": null
+  },
+  {
+   "title": "Xerox Alto - Laurel (1981) by Douglas K. Brotz",
+   "video": "cmahPWL3Qe8",
+   "seconds": null
+  },
+  {
+   "title": "Yesterday's Computer of Tomorrow: The Xerox Alto | Laurel Demo",
+   "video": "tngrLvyiNEI",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of John Vittal",
+   "year": 2017,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2022/06/102738251-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102738251",
+   "pages": [
+    34
+   ],
+   "video": "F7CNx3UQi80",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Robert Metcalfe",
+   "year": 2006,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2013/05/102657995-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102657995",
+   "pages": [
+    36
+   ],
+   "video": "zKz07DdaKzw",
+   "seconds": null
+  }
+ ],
+ "rooms/network-maze-war.json": [
+  {
+   "title": "Maze War Recreation (Xerox Alto)",
+   "video": "5V5X5SbSjns",
+   "seconds": null
+  },
+  {
+   "title": "DigiBarn TV: Maze War @30 (2004) Alto version of Maze video on laptop",
+   "video": "ItuAv-CeNHQ",
+   "seconds": null
+  },
+  {
+   "title": "Maze War VR (2016) vs Maze War on Xerox Alto (1976)",
+   "video": "XXOH0z3Aki8",
+   "seconds": null
+  },
+  {
+   "title": "The Final Demonstration of the Xerox Star computer (1981 machine), 1998 talk",
+   "year": 1998,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2015/09/102737965-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102737965",
+   "pages": [
+    18,
+    26
+   ],
+   "video": null,
+   "seconds": null
+  }
+ ],
+ "rooms/network-trek.json": [
+  {
+   "title": "Oral history of Avadis Tevanian, part 1",
+   "year": 2017,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2017/06/102706885-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102706885",
+   "pages": [
+    16
+   ],
+   "video": "vwCdKU9uYnE",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Charles (Chuck) Thacker",
+   "year": 2007,
+   "transcript": "https://archive.computerhistory.org/resources/text/Oral_History/Thacker_Charles/Thacker_Charles_1.oral_history.2007.1026581226.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102658126",
+   "pages": [
+    26
+   ],
+   "video": null,
+   "seconds": null
+  }
+ ],
+ "rooms/smalltalks.json": [
+  {
+   "title": "Alto System Project: Dan Ingalls demonstrates Smalltalk (text selection demo)",
+   "video": "uknEhXyZgsg",
+   "seconds": 2344
+  },
+  {
+   "title": "Alto System Project: Dan Ingalls demonstrates Smalltalk (smooth scrolling demo)",
+   "video": "uknEhXyZgsg",
+   "seconds": 2688
+  },
+  {
+   "title": "CHM Live: Yesterday's Computer of Tomorrow: The Xerox Alto (full event)",
+   "video": "4m_GhapEBLQ",
+   "seconds": null
+  },
+  {
+   "title": "Dynabook: The Complete Story (talk)",
+   "video": "IwL3yXdupv0",
+   "seconds": null
+  },
+  {
+   "title": "Yesterday's Computer of Tomorrow: The Xerox Alto | Smalltalk-76 Demo",
+   "video": "NqKyHEJe9_w",
+   "seconds": null
+  },
+  {
+   "title": "Excerpts about products developed at the Learning Research Group at Xerox PARC",
+   "video": "zYQOuQNFnrs",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Adele Goldberg",
+   "year": 2010,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2013/05/102701984-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102701984",
+   "pages": [
+    7,
+    11
+   ],
+   "video": "fjDVaHNA8ls",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Bruce Horn",
+   "year": 2022,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2023/12/102792733-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102792733",
+   "pages": [
+    10
+   ],
+   "video": "hnhxS2dukeM",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Dan Ingalls",
+   "year": 2017,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2022/10/102738237-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102738237",
+   "pages": [
+    13,
+    27,
+    34
+   ],
+   "video": "EMwHeqQZgFw",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Larry Tesler, part 1 of 3",
+   "year": 2016,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/02/102717251-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102717251",
+   "pages": [
+    44
+   ],
+   "video": "TZUhobpe6XA",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Larry Tesler, part 2 of 3",
+   "year": 2016,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/02/102717269-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102717269",
+   "pages": [
+    29
+   ],
+   "video": "OloLXE4I5fw",
+   "seconds": null
+  }
+ ],
+ "rooms/two-stations.json": [
+  {
+   "title": "Oral history of Robert Garner, part 1 of 2",
+   "year": 2018,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2024/04/102740476-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102740476",
+   "pages": [
+    11
+   ],
+   "video": null,
+   "seconds": null
+  }
+ ],
+ "runs/animation.json": [
+  {
+   "title": "Dynabook: The Complete Story (talk)",
+   "video": "IwL3yXdupv0",
+   "seconds": null
+  },
+  {
+   "title": "Excerpts about products developed at the Learning Research Group at Xerox PARC",
+   "video": "zYQOuQNFnrs",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Adele Goldberg",
+   "year": 2010,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2013/05/102701984-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102701984",
+   "pages": [
+    7
+   ],
+   "video": "fjDVaHNA8ls",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Dan Ingalls",
+   "year": 2017,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2022/10/102738237-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102738237",
+   "pages": [
+    13
+   ],
+   "video": "EMwHeqQZgFw",
+   "seconds": null
+  }
+ ],
+ "runs/astro-roids.json": [
+  {
+   "title": "Xerox Alto Restoration Part 14 - playing Astroroids",
+   "video": "LxFv2JNNW-A",
+   "seconds": null
+  }
+ ],
+ "runs/bcpl.json": [
+  {
+   "title": "Oral history of Charles Simonyi",
+   "year": 2008,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2015/06/102702232-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102702232",
+   "pages": [
+    22
+   ],
+   "video": null,
+   "seconds": null
+  }
+ ],
+ "runs/bcplprog.json": [
+  {
+   "title": "Oral history of Charles Simonyi",
+   "year": 2008,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2015/06/102702232-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102702232",
+   "pages": [
+    22
+   ],
+   "video": null,
+   "seconds": null
+  }
+ ],
+ "runs/bravo.json": [
+  {
+   "title": "Xerox Alto Bravo Demo",
+   "video": "390hhDkiJFM",
+   "seconds": null
+  },
+  {
+   "title": "CHM Live: Yesterday's Computer of Tomorrow: The Xerox Alto (full event)",
+   "video": "4m_GhapEBLQ",
+   "seconds": null
+  },
+  {
+   "title": "Xerox Alto Restoration Part 11 - exploring Draw and Bravo",
+   "video": "OKakermaQ68",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Tom Malloy, part 2 of 2 (catalog description: Bravo and BravoX; transcript not read)",
+   "video": "YaPGv3hW6zw",
+   "seconds": null
+  },
+  {
+   "title": "Yesterday's Computer of Tomorrow: The Xerox Alto | Bravo Demo",
+   "video": "q_Na1SJXSBg",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Bert Sutherland",
+   "year": 2017,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/02/102738279-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102738279",
+   "pages": [
+    43
+   ],
+   "video": "NZJxwzVx5BY",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Butler Lampson (2006)",
+   "year": 2006,
+   "transcript": "https://archive.computerhistory.org/resources/text/Oral_History/Lampson_Butler/102658024.05.01.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102658024",
+   "pages": [
+    36,
+    52
+   ],
+   "video": null,
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Butler Lampson (2018)",
+   "year": 2018,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/05/102780975-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102780975",
+   "pages": [
+    13,
+    18
+   ],
+   "video": null,
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Charles Simonyi",
+   "year": 2008,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2015/06/102702232-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102702232",
+   "pages": [
+    20,
+    21,
+    22
+   ],
+   "video": null,
+   "seconds": null
+  },
+  {
+   "title": "Oral history of J Strother Moore, part 1 of 2",
+   "year": 2018,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/01/102740449-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102740449",
+   "pages": [
+    20
+   ],
+   "video": null,
+   "seconds": null
+  }
+ ],
+ "runs/bravox-bfs.json": [
+  {
+   "title": "Oral history of Tom Malloy, part 2 of 2 (catalog description: Bravo and BravoX; transcript not read)",
+   "video": "YaPGv3hW6zw",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Charles Simonyi",
+   "year": 2008,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2015/06/102702232-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102702232",
+   "pages": [
+    26
+   ],
+   "video": null,
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Larry Tesler (2013)",
+   "year": 2013,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2014/08/102746675-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102746675",
+   "pages": [
+    17
+   ],
+   "video": null,
+   "seconds": null
+  }
+ ],
+ "runs/bravox.json": [
+  {
+   "title": "Oral history of Tom Malloy, part 2 of 2 (catalog description: Bravo and BravoX; transcript not read)",
+   "video": "YaPGv3hW6zw",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Charles Simonyi",
+   "year": 2008,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2015/06/102702232-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102702232",
+   "pages": [
+    26
+   ],
+   "video": null,
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Larry Tesler (2013)",
+   "year": 2013,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2014/08/102746675-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102746675",
+   "pages": [
+    17
+   ],
+   "video": null,
+   "seconds": null
+  }
+ ],
+ "runs/bravox54.json": [
+  {
+   "title": "Oral history of Tom Malloy, part 2 of 2 (catalog description: Bravo and BravoX; transcript not read)",
+   "video": "YaPGv3hW6zw",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Charles Simonyi",
+   "year": 2008,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2015/06/102702232-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102702232",
+   "pages": [
+    26
+   ],
+   "video": null,
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Larry Tesler (2013)",
+   "year": 2013,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2014/08/102746675-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102746675",
+   "pages": [
+    17
+   ],
+   "video": null,
+   "seconds": null
+  }
+ ],
+ "runs/calculator.json": [
+  {
+   "title": "Xerox Alto - Calculator",
+   "video": "FwUi8LhAEC4",
+   "seconds": null
+  }
+ ],
+ "runs/crttest.json": [
+  {
+   "title": "Xerox Alto - CRT Test",
+   "video": "nRHLP0Ta87Q",
+   "seconds": null
+  }
+ ],
+ "runs/draw.json": [
+  {
+   "title": "Xerox Alto - Draw 5.2 (1980)",
+   "video": "1e0cYKDL7yQ",
+   "seconds": null
+  },
+  {
+   "title": "CHM Live: Yesterday's Computer of Tomorrow: The Xerox Alto (full event)",
+   "video": "4m_GhapEBLQ",
+   "seconds": null
+  },
+  {
+   "title": "Yesterday's Computer of Tomorrow: The Xerox Alto | Draw and Markup Demos",
+   "video": "GgO7Ww8NXCk",
+   "seconds": null
+  },
+  {
+   "title": "Xerox Alto Restoration Part 11 - exploring Draw and Bravo",
+   "video": "OKakermaQ68",
+   "seconds": null
+  },
+  {
+   "title": "Draw Demo (Xerox film)",
+   "video": "rR_24-_83-o",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of John Warnock, part 1 of 2",
+   "year": 2018,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2023/08/102738759-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102738759",
+   "pages": [
+    37
+   ],
+   "video": "fB6UvJLKkWI",
+   "seconds": null
+  }
+ ],
+ "runs/gypsy.json": [
+  {
+   "title": "Alto System Project: Larry Tesler demonstration of Gypsy",
+   "video": "2Z43y94Dfzk",
+   "seconds": null
+  },
+  {
+   "title": "Gypsy: A Computer Aided Publishing System (Xerox film)",
+   "video": "44ZLtVYWMV0",
+   "seconds": null
+  },
+  {
+   "title": "Video Ethnography of \u201cGypsy\u201d on Xerox Alto with Larry Tesler: Demonstration of Cut, Copy, and Paste",
+   "video": "Dhmz68CII9Y",
+   "seconds": null
+  },
+  {
+   "title": "Gypsy Demo (Xerox film)",
+   "video": "YwmsB80ULB4",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Bert Sutherland",
+   "year": 2017,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/02/102738279-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102738279",
+   "pages": [
+    43
+   ],
+   "video": "NZJxwzVx5BY",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Butler Lampson (2018)",
+   "year": 2018,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/05/102780975-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102780975",
+   "pages": [
+    18
+   ],
+   "video": null,
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Charles Simonyi",
+   "year": 2008,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2015/06/102702232-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102702232",
+   "pages": [
+    21
+   ],
+   "video": null,
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Larry Tesler (2013)",
+   "year": 2013,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2014/08/102746675-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102746675",
+   "pages": [
+    15,
+    17
+   ],
+   "video": null,
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Larry Tesler, part 1 of 3",
+   "year": 2016,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/02/102717251-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102717251",
+   "pages": [
+    31
+   ],
+   "video": "TZUhobpe6XA",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Larry Tesler, part 2 of 3",
+   "year": 2016,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/02/102717269-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102717269",
+   "pages": [
+    30
+   ],
+   "video": "OloLXE4I5fw",
+   "seconds": null
+  }
+ ],
+ "runs/icarus.json": [
+  {
+   "title": "Video Ethnography of ICARUS on the Xerox Alto",
+   "video": "BauuOoB6EIU",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Bert Sutherland",
+   "year": 2017,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/02/102738279-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102738279",
+   "pages": [
+    47
+   ],
+   "video": "NZJxwzVx5BY",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Douglas Fairbairn",
+   "year": 2016,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2017/01/102717219-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102717219",
+   "pages": [
+    27
+   ],
+   "video": "h2IG-yYlrbk",
+   "seconds": null
+  }
+ ],
+ "runs/invaders.json": [
+  {
+   "title": "Xerox Alto Longplay - Invaders",
+   "video": "A1HeCR2ysW8",
+   "seconds": null
+  }
+ ],
+ "runs/jam.json": [
+  {
+   "title": "Oral history of John Warnock, part 1 of 2",
+   "year": 2018,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2023/08/102738759-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102738759",
+   "pages": [
+    38
+   ],
+   "video": "fB6UvJLKkWI",
+   "seconds": null
+  }
+ ],
+ "runs/keytest.json": [
+  {
+   "title": "Oral history of Douglas Fairbairn",
+   "year": 2016,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2017/01/102717219-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102717219",
+   "pages": [
+    19
+   ],
+   "video": "h2IG-yYlrbk",
+   "seconds": null
+  }
+ ],
+ "runs/laurel-jam.json": [
+  {
+   "title": "Oral history of John Warnock, part 1 of 2",
+   "year": 2018,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2023/08/102738759-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102738759",
+   "pages": [
+    38
+   ],
+   "video": "fB6UvJLKkWI",
+   "seconds": null
+  }
+ ],
+ "runs/markup.json": [
+  {
+   "title": "CHM Live: Yesterday's Computer of Tomorrow: The Xerox Alto (full event)",
+   "video": "4m_GhapEBLQ",
+   "seconds": null
+  },
+  {
+   "title": "Yesterday's Computer of Tomorrow: The Xerox Alto | Draw and Markup Demos",
+   "video": "GgO7Ww8NXCk",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of John Warnock, part 1 of 2",
+   "year": 2018,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2023/08/102738759-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102738759",
+   "pages": [
+    37
+   ],
+   "video": "fB6UvJLKkWI",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Robert (Bob) W. Taylor",
+   "year": 2008,
+   "transcript": "https://archive.computerhistory.org/resources/text/Oral_History/Taylor_Robert/102702015.05.01.acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102702015",
+   "pages": [
+    69
+   ],
+   "video": null,
+   "seconds": null
+  }
+ ],
+ "runs/mesa5.json": [
+  {
+   "title": "Oral history of David Liddle",
+   "year": 2020,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/06/102792010-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102792010",
+   "pages": [
+    30
+   ],
+   "video": "k79rIfcNDfg",
+   "seconds": null
+  }
+ ],
+ "runs/mesa6.json": [
+  {
+   "title": "Oral history of David Liddle",
+   "year": 2020,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/06/102792010-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102792010",
+   "pages": [
+    30
+   ],
+   "video": "k79rIfcNDfg",
+   "seconds": null
+  }
+ ],
+ "runs/mesaprog.json": [
+  {
+   "title": "Oral history of David Liddle",
+   "year": 2020,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/06/102792010-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102792010",
+   "pages": [
+    30
+   ],
+   "video": "k79rIfcNDfg",
+   "seconds": null
+  }
+ ],
+ "runs/missile-command.json": [
+  {
+   "title": "Oral history of Avadis Tevanian, part 1",
+   "year": 2017,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2017/06/102706885-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102706885",
+   "pages": [
+    15
+   ],
+   "video": "vwCdKU9uYnE",
+   "seconds": null
+  }
+ ],
+ "runs/mockingbird.json": [
+  {
+   "title": "Mockingbird: A Musician's Amanuensis (lecture)",
+   "video": "0dxaEDKoTys",
+   "seconds": null
+  },
+  {
+   "title": "DigiBarn TV: Complete Xerox PARC Demo of the Mockingbird Composer's tool (Oct 1980)",
+   "video": "_Xu3r5lZds0",
+   "seconds": null
+  },
+  {
+   "title": "Xerox Mockingbird (1980)",
+   "video": "p45NXD_iPPI",
+   "seconds": null
+  },
+  {
+   "title": "DigiBarn TV: Initial Demo of the Mockingbird Composer's tool at Xerox PARC Forum (Oct 30, 1980)",
+   "video": "znmWuPFCMBY",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Severo Ornstein",
+   "year": 2015,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2016/08/102738019-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102738019",
+   "pages": [
+    50
+   ],
+   "video": null,
+   "seconds": null
+  }
+ ],
+ "runs/music.json": [
+  {
+   "title": "ContrAlto2 beta playing \"hh\" in the Smalltalk Music System for Xerox Alto",
+   "video": "aiVJyVjjOUQ",
+   "seconds": null
+  },
+  {
+   "title": "\"hh\" on the Smalltalk Music System on Xerox Alto",
+   "video": "fLRyyajdg7s",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Adele Goldberg",
+   "year": 2010,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2013/05/102701984-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102701984",
+   "pages": [
+    7
+   ],
+   "video": "fjDVaHNA8ls",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Bruce Horn",
+   "year": 2022,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2023/12/102792733-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102792733",
+   "pages": [
+    7
+   ],
+   "video": "hnhxS2dukeM",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Dan Ingalls",
+   "year": 2017,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2022/10/102738237-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102738237",
+   "pages": [
+    18
+   ],
+   "video": "EMwHeqQZgFw",
+   "seconds": null
+  }
+ ],
+ "runs/neptune.json": [
+  {
+   "title": "Xerox Alto - Neptune",
+   "video": "UD4YvsaNYiA",
+   "seconds": null
+  }
+ ],
+ "runs/pinball.json": [
+  {
+   "title": "Oral history of Avadis Tevanian, part 1",
+   "year": 2017,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2017/06/102706885-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102706885",
+   "pages": [
+    17
+   ],
+   "video": "vwCdKU9uYnE",
+   "seconds": null
+  }
+ ],
+ "runs/polygons.json": [
+  {
+   "title": "Xerox Alto - Polygons",
+   "video": "Pys3IIf2hmE",
+   "seconds": null
+  }
+ ],
+ "runs/pygmalion.json": [
+  {
+   "title": "Oral history of Adele Goldberg",
+   "year": 2010,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2013/05/102701984-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102701984",
+   "pages": [
+    7
+   ],
+   "video": "fjDVaHNA8ls",
+   "seconds": null
+  }
+ ],
+ "runs/shazam.json": [
+  {
+   "title": "Shazam: animation in Smalltalk (Xerox film)",
+   "video": "-wD76bDFeFg",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Adele Goldberg",
+   "year": 2010,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2013/05/102701984-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102701984",
+   "pages": [
+    7
+   ],
+   "video": "fjDVaHNA8ls",
+   "seconds": null
+  }
+ ],
+ "runs/sil.json": [
+  {
+   "title": "Oral history of Larry Tesler (2013)",
+   "year": 2013,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2014/08/102746675-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102746675",
+   "pages": [
+    20
+   ],
+   "video": null,
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Larry Tesler, part 2 of 3",
+   "year": 2016,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/02/102717269-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102717269",
+   "pages": [
+    4
+   ],
+   "video": "OloLXE4I5fw",
+   "seconds": null
+  }
+ ],
+ "runs/st80-maststlk.json": [
+  {
+   "title": "Dynabook: The Complete Story (talk)",
+   "video": "IwL3yXdupv0",
+   "seconds": null
+  },
+  {
+   "title": "Excerpts about products developed at the Learning Research Group at Xerox PARC",
+   "video": "zYQOuQNFnrs",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Adele Goldberg",
+   "year": 2010,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2013/05/102701984-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102701984",
+   "pages": [
+    11
+   ],
+   "video": "fjDVaHNA8ls",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Dan Ingalls",
+   "year": 2017,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2022/10/102738237-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102738237",
+   "pages": [
+    34
+   ],
+   "video": "EMwHeqQZgFw",
+   "seconds": null
+  }
+ ],
+ "runs/xmsmall.json": [
+  {
+   "title": "Alto System Project: Dan Ingalls demonstrates Smalltalk (text selection demo)",
+   "video": "uknEhXyZgsg",
+   "seconds": 2344
+  },
+  {
+   "title": "Alto System Project: Dan Ingalls demonstrates Smalltalk (smooth scrolling demo)",
+   "video": "uknEhXyZgsg",
+   "seconds": 2688
+  },
+  {
+   "title": "CHM Live: Yesterday's Computer of Tomorrow: The Xerox Alto (full event)",
+   "video": "4m_GhapEBLQ",
+   "seconds": null
+  },
+  {
+   "title": "Dynabook: The Complete Story (talk)",
+   "video": "IwL3yXdupv0",
+   "seconds": null
+  },
+  {
+   "title": "Yesterday's Computer of Tomorrow: The Xerox Alto | Smalltalk-76 Demo",
+   "video": "NqKyHEJe9_w",
+   "seconds": null
+  },
+  {
+   "title": "Excerpts about products developed at the Learning Research Group at Xerox PARC",
+   "video": "zYQOuQNFnrs",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Bruce Horn",
+   "year": 2022,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2023/12/102792733-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102792733",
+   "pages": [
+    10
+   ],
+   "video": "hnhxS2dukeM",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Dan Ingalls",
+   "year": 2017,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2022/10/102738237-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102738237",
+   "pages": [
+    27,
+    34
+   ],
+   "video": "EMwHeqQZgFw",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Larry Tesler, part 1 of 3",
+   "year": 2016,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/02/102717251-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102717251",
+   "pages": [
+    44
+   ],
+   "video": "TZUhobpe6XA",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Larry Tesler, part 2 of 3",
+   "year": 2016,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/02/102717269-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102717269",
+   "pages": [
+    29
+   ],
+   "video": "OloLXE4I5fw",
+   "seconds": null
+  }
+ ],
+ "runs/xmst76.json": [
+  {
+   "title": "Alto System Project: Dan Ingalls demonstrates Smalltalk (text selection demo)",
+   "video": "uknEhXyZgsg",
+   "seconds": 2344
+  },
+  {
+   "title": "Alto System Project: Dan Ingalls demonstrates Smalltalk (smooth scrolling demo)",
+   "video": "uknEhXyZgsg",
+   "seconds": 2688
+  },
+  {
+   "title": "CHM Live: Yesterday's Computer of Tomorrow: The Xerox Alto (full event)",
+   "video": "4m_GhapEBLQ",
+   "seconds": null
+  },
+  {
+   "title": "Yesterday's Computer of Tomorrow: The Xerox Alto | Smalltalk-76 Demo",
+   "video": "NqKyHEJe9_w",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Bruce Horn",
+   "year": 2022,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2023/12/102792733-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102792733",
+   "pages": [
+    10
+   ],
+   "video": "hnhxS2dukeM",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Dan Ingalls",
+   "year": 2017,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2022/10/102738237-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102738237",
+   "pages": [
+    27,
+    34
+   ],
+   "video": "EMwHeqQZgFw",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Larry Tesler, part 1 of 3",
+   "year": 2016,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/02/102717251-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102717251",
+   "pages": [
+    44
+   ],
+   "video": "TZUhobpe6XA",
+   "seconds": null
+  },
+  {
+   "title": "Oral history of Larry Tesler, part 2 of 3",
+   "year": 2016,
+   "transcript": "https://archive.computerhistory.org/resources/access/text/2020/02/102717269-05-01-acc.pdf",
+   "record": "https://www.computerhistory.org/collections/catalog/102717269",
+   "pages": [
+    29
+   ],
+   "video": "OloLXE4I5fw",
+   "seconds": null
+  }
+ ]
+}

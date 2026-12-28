@@ -4,7 +4,7 @@
 
 The emulator is the unchanged `Interim` submodule; everything else is ours.
 
-Pick a disk off the shelf. It runs on an Alto standing on a desk, with a working keyboard, keyset, mouse and disk drive. The pictures in `Art/` are rendered from our own model of the machine; `tools/render-art.py` says how to make them again. No photograph is part of them.
+Pick a disk from the list. It runs on an Alto standing on a desk, with a working keyboard, keyset, mouse and disk drive. The pictures in `Art/` are rendered from our own model of the machine; `tools/render-art.py` says how to make them again. No photograph is part of them.
 
 ## Build
 

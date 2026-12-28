@@ -5,24 +5,9 @@
  */
 
 #import "IMLauncher.h"
-#import "IMArt.h"
 #import "IMHelpText.h"
 #import "IMShelfView.h"
 #import "IMViews.h"
-
-/* The page of the manual, in cream. */
-@interface IMPaperView : NSView
-@end
-
-@implementation IMPaperView
-- (void) drawRect: (NSRect)dirty
-{
-  [IMColor(0.97, 0.95, 0.89, 1) set];
-  NSRectFill([self bounds]);
-  [IMColor(0.82, 0.3, 0.25, 0.5) set];
-  NSRectFill(NSMakeRect(9, 0, 1, [self bounds].size.height));
-}
-@end
 
 @interface IMLauncher () <NSTextFieldDelegate>
 @end
@@ -66,8 +51,6 @@ enum { Width = 960, Height = 640, ListWidth = 376, PictureWidth = 150,
     NSTitledWindowMask | NSClosableWindowMask | NSMiniaturizableWindowMask
     | NSResizableWindowMask);
   [window setContentMinSize: NSMakeSize(760, 460)];
-  [window setContentView: [[IMWoodView alloc]
-    initWithFrame: NSMakeRect(0, 0, Width, Height)]];
   view = [window contentView];
   [view setAutoresizesSubviews: YES];
 
@@ -116,11 +99,6 @@ enum { Width = 960, Height = 640, ListWidth = 376, PictureWidth = 150,
 
   x = IM_SIDE_MARGIN + ListWidth + IM_SPACE_20;
   w = Width - x - IM_SIDE_MARGIN;
-  IMPaperView *paper = [[IMPaperView alloc] initWithFrame:
-    NSMakeRect(x - IM_SPACE_12, IM_BOTTOM_MARGIN - IM_SPACE_8,
-               w + 2 * IM_SPACE_12, Height - IM_BOTTOM_MARGIN)];
-  [paper setAutoresizingMask: NSViewWidthSizable | NSViewHeightSizable];
-  [view addSubview: paper];
   y = Height - IM_TOP_MARGIN - 24;
   name = IMLabel(view, NSMakeRect(x, y, w - PictureWidth - IM_SPACE_16, 24), @"");
   [name setFont: [NSFont boldSystemFontOfSize: 17]];
@@ -145,22 +123,19 @@ enum { Width = 960, Height = 640, ListWidth = 376, PictureWidth = 150,
   [scroll setAutoresizingMask: NSViewWidthSizable | NSViewHeightSizable];
   help = [[NSTextView alloc] initWithFrame: [[scroll contentView] bounds]];
   [help setEditable: NO];
+  [help setDelegate: IMLinkOpener()];
   [help setVerticallyResizable: YES];
   [help setHorizontallyResizable: NO];
   [help setAutoresizingMask: NSViewWidthSizable];
   [help setMaxSize: NSMakeSize(1e7, 1e7)];
   [[help textContainer] setWidthTracksTextView: YES];
-  [help setBackgroundColor: IMColor(1, 0.99, 0.95, 1)];
   [help setTextContainerInset: NSMakeSize(IM_SPACE_8, IM_SPACE_8)];
   [scroll setDocumentView: help];
   [view addSubview: scroll];
 
-  startButton = [[IMGlossButton alloc] initWithFrame:
-    NSMakeRect(Width - IM_SIDE_MARGIN - 140, IM_BOTTOM_MARGIN - 4, 140, 32)];
-  [startButton setTitle: @"Load Disk"];
-  [startButton setTarget: self];
-  [startButton setAction: @selector(startChosen:)];
-  [view addSubview: startButton];
+  startButton = IMButton(view,
+    NSMakeRect(Width - IM_SIDE_MARGIN - 120, IM_BOTTOM_MARGIN, 120, IM_BUTTON_HEIGHT),
+    @"Load Disk", self, @selector(startChosen:));
   [startButton setKeyEquivalent: @"\r"];
   [startButton setAutoresizingMask: NSViewMinXMargin];
 

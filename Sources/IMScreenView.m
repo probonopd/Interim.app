@@ -6,6 +6,7 @@
 
 #import "IMScreenView.h"
 #import "IMArt.h"
+#import "IMCRT.h"
 #import "IMKeyMap.h"
 #import "IMPreferences.h"
 #import "IMSceneView.h"
@@ -21,8 +22,14 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
 @implementation IMScreenView
 {
   IMEmulation *emulation;
-  NSBitmapImageRep *bitmap;
+  NSBitmapImageRep *bitmap;       /* as the Alto made it */
+  NSBitmapImageRep *tube;         /* as the tube shows it, or nil */
+  NSMutableData *glow;            /* what the phosphor still gives off */
+  BOOL fading;
   NSMutableDictionary *pressed;   /* key code -> IMKey */
+  NSMutableDictionary *shifts;    /* key code -> the Shift its character needs */
+  NSNumber *wanted;               /* of the character last typed and held */
+  BOOL sentLeft, sentRight;       /* the Alto's Shift keys */
   int buttons[3];                 /* host button -> Alto button */
   BOOL leftShift, rightShift, control, hidden;
   NSTrackingRectTag tracking;
@@ -40,6 +47,7 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
       emulation = e;
       _machine = m;
       pressed = [NSMutableDictionary dictionary];
+      shifts = [NSMutableDictionary dictionary];
       bitmap = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes: NULL
         pixelsWide: IM_ALTO_WIDTH pixelsHigh: IM_ALTO_HEIGHT
         bitsPerSample: 8 samplesPerPixel: 4 hasAlpha: YES isPlanar: NO
@@ -93,6 +101,9 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
 - (void) forget
 {
   [pressed removeAllObjects];
+  [shifts removeAllObjects];
+  wanted = nil;
+  sentLeft = sentRight = NO;
   leftShift = rightShift = control = NO;
   [emulation releaseAll];
 }
@@ -111,11 +122,53 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
       wasOff = off;
       switched = [NSDate timeIntervalSinceReferenceDate];
     }
-  if ([emulation copyScreenOfMachine: _machine into: [bitmap bitmapData]]
-      || [self sinceSwitched] < 1.3)
+  BOOL changed = [emulation copyScreenOfMachine: _machine into: [bitmap bitmapData]];
+  BOOL crt = [[NSUserDefaults standardUserDefaults] boolForKey: IMPrefCRT];
+
+  if (crt != (tube != nil))
+    {
+      changed = YES;
+      tube = nil;
+    }
+  if (crt && (changed || fading || tube == nil
+              || ([tube pixelsHigh] > IM_ALTO_HEIGHT) != [self hasRoomForLines]))
+    {
+      [self shine];
+      changed = YES;
+    }
+  if (changed || [self sinceSwitched] < 1.3)
     {
       [self setNeedsDisplay: YES];
     }
+}
+
+/* Two points to a line of the Alto, and there is room for the gap. */
+- (BOOL) hasRoomForLines
+{
+  return [self screenRect].size.height >= 1.9 * IM_ALTO_HEIGHT;
+}
+
+/* Draws the Alto's picture as the tube shows it, with scan lines where the
+   view has points enough for them. */
+- (void) shine
+{
+  BOOL lines = [self hasRoomForLines];
+  NSInteger rows = (lines ? 2 : 1) * IM_ALTO_HEIGHT;
+
+  if (tube == nil || [tube pixelsHigh] != rows)
+    {
+      tube = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes: NULL
+        pixelsWide: IM_ALTO_WIDTH pixelsHigh: rows
+        bitsPerSample: 8 samplesPerPixel: 4 hasAlpha: YES isPlanar: NO
+        colorSpaceName: NSCalibratedRGBColorSpace
+        bytesPerRow: IM_ALTO_WIDTH * 4 bitsPerPixel: 32];
+    }
+  if (glow == nil)
+    {
+      glow = [NSMutableData dataWithLength: IM_ALTO_WIDTH * IM_ALTO_HEIGHT];
+    }
+  fading = IMCRTFrame([bitmap bitmapData], [glow mutableBytes], [tube bitmapData],
+                      IM_ALTO_WIDTH, IM_ALTO_HEIGHT, lines);
 }
 
 /* From 0 at the power switch to 1 when the tube has settled. */
@@ -174,12 +227,18 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
     }
   [[NSColor blackColor] set];
   NSRectFill([self bounds]);
-  [[NSGraphicsContext currentContext]
-    setImageInterpolation: NSImageInterpolationHigh];
-  [bitmap drawInRect: [self screenRect] fromRect: NSZeroRect
+  BOOL still = NSIsEmptyRect(_moving);
+  NSRect screen = still ? [self screenRect] : _moving;
+  /* Whole multiples stay sharp, and need no filtering. */
+  BOOL sharp = fmod(screen.size.width, IM_ALTO_WIDTH) == 0;
+
+  [[NSGraphicsContext currentContext] setImageInterpolation:
+    still && !sharp ? NSImageInterpolationHigh
+    : sharp ? NSImageInterpolationNone : NSImageInterpolationLow];
+  [(tube ?: bitmap) drawInRect: screen fromRect: NSZeroRect
            operation: NSCompositeSourceOver fraction: 1
       respectFlipped: YES hints: nil];
-  [self drawTube: [self screenRect]];
+  [self drawTube: screen];
 }
 
 - (void) resetCursorRects
@@ -223,15 +282,31 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
     {
       return;
     }
-  NSString *characters = [event charactersIgnoringModifiers];
-  if ([characters length] == 0)
+  /* What the key produced counts, so that any layout works.  Keys that
+     print nothing, or not with Control, go by the key itself. */
+  NSString *produced = [event characters];
+  NSString *bare = [event charactersIgnoringModifiers];
+  IMKey key;
+  BOOL shifted;
+
+  if ([produced length] > 0
+      && IMKeyTyped([produced characterAtIndex: 0], &key, &shifted))
     {
-      return;
+      wanted = @(shifted);
+      [shifts setObject: wanted forKey: @([event keyCode])];
+      [self syncShift];
     }
-  IMKey key = IMKeyForCharacter([characters characterAtIndex: 0]);
-  if (key.kind == IMKeyNone)
+  else
     {
-      return;
+      if ([bare length] == 0)
+        {
+          return;
+        }
+      key = IMKeyForCharacter([bare characterAtIndex: 0]);
+      if (key.kind == IMKeyNone)
+        {
+          return;
+        }
     }
   [pressed setObject: [NSValue valueWithBytes: &key objCType: @encode(IMKey)]
               forKey: @([event keyCode])];
@@ -249,6 +324,38 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
       [value getValue: &key];
       [pressed removeObjectForKey: @([event keyCode])];
       [self send: key down: NO];
+      [shifts removeObjectForKey: @([event keyCode])];
+      if ([shifts count] == 0)
+        {
+          wanted = nil;
+          [self syncShift];
+        }
+    }
+}
+
+/* The Alto's Shift keys: as held here, but while a character is typed as the
+   Alto needs them for it. */
+- (void) syncShift
+{
+  BOOL left = leftShift, right = rightShift;
+
+  if (wanted != nil && ![wanted boolValue])
+    {
+      left = right = NO;
+    }
+  else if (wanted != nil && !left && !right)
+    {
+      left = YES;
+    }
+  if (left != sentLeft)
+    {
+      [emulation altoKey: IMAltoShift() down: left];
+      sentLeft = left;
+    }
+  if (right != sentRight)
+    {
+      [emulation altoKey: IMAltoRightShift() down: right];
+      sentRight = right;
     }
 }
 
@@ -287,15 +394,11 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
     {
       left = !left;
     }
-  if (left != leftShift)
+  if (left != leftShift || right != rightShift)
     {
-      [emulation altoKey: IMAltoShift() down: left];
       leftShift = left;
-    }
-  if (right != rightShift)
-    {
-      [emulation altoKey: IMAltoRightShift() down: right];
       rightShift = right;
+      [self syncShift];
     }
   if (ctrl != control)
     {

@@ -58,6 +58,12 @@ NSMenu *IMMainMenu(void)
   add(menu, @"Power Off", @selector(togglePower:), @"");
   add(menu, @"Restart Demo", @selector(restartDemo:), @"r");
   [menu addItem: [NSMenuItem separatorItem]];
+  NSMenu *speed = submenu(menu, @"Speed");
+  tagged(speed, @"Real Alto", @selector(chooseSpeed:), 1);
+  tagged(speed, @"Twice as Fast", @selector(chooseSpeed:), 2);
+  tagged(speed, @"Four Times as Fast", @selector(chooseSpeed:), 4);
+  tagged(speed, @"As Fast as Possible", @selector(chooseSpeed:), 40);
+  [menu addItem: [NSMenuItem separatorItem]];
   NSMenuItem *commands = add(menu, @"Type Command", NULL, @"");
   [menu setSubmenu: [[NSMenu alloc] initWithTitle: @"Type Command"] forItem: commands];
   [commands setTag: 1000];

@@ -7,7 +7,7 @@
 #import <AppKit/AppKit.h>
 #import "IMCatalogue.h"
 
-/* The demos as disk cartridges standing on wooden shelves. */
+/* The demos as disk cartridges, in rows. */
 @interface IMShelfView : NSView
 @property (nonatomic, copy) NSArray *demos;
 @property (nonatomic, readonly) IMDemo *selectedDemo;

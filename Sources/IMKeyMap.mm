@@ -9,6 +9,7 @@
 #import "IMKeyMap.h"
 
 #include "input/AltoKey.hpp"
+#include "input/KeyboardCharacters.hpp"
 
 static IMKey alto(AltoKey key)
 {
@@ -82,6 +83,21 @@ IMKey IMKeyForCharacter(unichar c)
       return { IMKeyKeyset, static_cast<int>(c - NSF5FunctionKey) };
     }
   return { IMKeyNone, 0 };
+}
+
+BOOL IMKeyTyped(unichar c, IMKey *key, BOOL *shifted)
+{
+  /* The emulator's own table, which pasting uses too.  Space has the same
+     meaning with Shift, and Shift must stay as it is held. */
+  static const KeyboardCharacters characters;
+
+  if (c <= ' ' || !characters.isTypable(c))
+    {
+      return NO;
+    }
+  *key = alto(characters.keyOf(c));
+  *shifted = characters.isShifted(c);
+  return YES;
 }
 
 int IMAltoShift(void) { return static_cast<int>(AltoKey::SHIFT_LEFT); }

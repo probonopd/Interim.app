@@ -22,7 +22,6 @@
                              names: (NSArray *)names;
 /* The size of content that shows the desk without borders. */
 - (NSSize) naturalSize;
-@property (copy) NSString *status;
 /* Only the monitors: the preference hides the desk. */
 @property (nonatomic) BOOL withoutDesk;
 /* Leaning in towards the screen. */

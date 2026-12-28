@@ -23,6 +23,7 @@
   NSTimer *timer;
   NSMutableArray *screens;
   NSUInteger tick;
+  NSString *shownTitle;
 }
 
 - (instancetype) initWithEmulation: (IMEmulation *)e demo: (IMDemo *)d
@@ -135,39 +136,52 @@
     }
 }
 
+/* What is unusual about the focused Alto goes into the title. */
 - (void) showStatus
 {
   NSUInteger m = [emulation focusedMachine];
-  NSString *halt = [emulation haltReasonOfMachine: m];
-  NSString *text;
+  NSMutableArray *notes = [NSMutableArray array];
 
-  if (halt != nil)
+  if ([emulation haltReasonOfMachine: m] != nil)
     {
-      text = [@"Halted: " stringByAppendingString: halt];
+      [notes addObject: [@"halted: " stringByAppendingString:
+                           [emulation haltReasonOfMachine: m]]];
     }
   else if ([emulation isOff: m])
     {
-      text = @"Off. Flip LOAD / RUN to start it.";
+      [notes addObject: @"off"];
     }
   else if ([emulation paused])
     {
-      text = @"Paused.";
+      [notes addObject: @"paused"];
     }
-  else
+  else if ([emulation speed] != 1)
     {
-      NSString *speed = [emulation speedOfMachine: m];
-      text = [NSString stringWithFormat: @"%@%@Left click RED, middle or Alt click YELLOW, right BLUE.",
-        speed ?: @"", speed != nil ? @". " : @""];
+      double measured = [emulation measuredSpeedOfMachine: m];
+
+      [notes addObject: measured > 0
+        ? [NSString stringWithFormat: @"%.1fx speed", measured] : @"faster"];
     }
   if ([emulation printedPages] > 0)
     {
-      text = [text stringByAppendingFormat: @" Printed pages: %lu.",
-        (unsigned long)[emulation printedPages]];
+      [notes addObject: [NSString stringWithFormat: @"printed pages: %lu",
+        (unsigned long)[emulation printedPages]]];
     }
-  if (![content.status isEqualToString: text])
+  NSString *title = [notes count] == 0 ? demo.name
+    : [NSString stringWithFormat: @"%@ (%@)", demo.name,
+        [notes componentsJoinedByString: @", "]];
+
+  if (![title isEqualToString: shownTitle])
     {
-      content.status = text;
+      shownTitle = title;
+      [window setTitle: title];
     }
+}
+
+- (void) setSpeed: (double)factor
+{
+  [emulation setSpeed: factor];
+  [self showStatus];
 }
 
 - (void) windowDidResignKey: (NSNotification *)note

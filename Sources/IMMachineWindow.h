@@ -29,4 +29,5 @@
 - (void) pressAbort: (id)sender;
 - (void) saveScreenshot: (id)sender;
 - (void) savePrintedPages: (id)sender;
+- (void) setSpeed: (double)factor;
 @end

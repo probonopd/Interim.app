@@ -5,6 +5,7 @@
  */
 
 #import "IMCatalogue.h"
+#import "IMHelpText.h"
 
 #include "Room.hpp"
 #include "room/RoomCatalogue.hpp"
@@ -178,6 +179,16 @@ private:
   return [resources stringByAppendingPathComponent: @"help"];
 }
 
+- (NSString *) interviewsForDemo: (IMDemo *)demo
+{
+  NSData *data = [NSData dataWithContentsOfFile: [[[NSBundle mainBundle]
+    resourcePath] stringByAppendingPathComponent: @"Help/interviews.json"]];
+  NSDictionary *all = data == nil ? nil
+    : [NSJSONSerialization JSONObjectWithData: data options: 0 error: NULL];
+
+  return IMInterviewsHTML([all objectForKey: demo.identifier]);
+}
+
 - (NSString *) helpHTMLForDemo: (IMDemo *)demo
 {
   HelpFiles files([[self helpFolder] fileSystemRepresentation]);
@@ -190,7 +201,9 @@ private:
     }
   try
     {
-      return IMString(page.of(*found->second, [demo.identifier UTF8String]));
+      NSString *html = IMString(page.of(*found->second,
+                                        [demo.identifier UTF8String]));
+      return [html stringByAppendingString: [self interviewsForDemo: demo]];
     }
   catch (const std::exception &e)
     {

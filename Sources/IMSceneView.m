@@ -8,9 +8,11 @@
 #import "IMArt.h"
 #import "IMKeyMap.h"
 #import "IMMachineWindow.h"
+#import "IMPreferences.h"
+#import "IMScreenView.h"
 #import "IMScene.h"
 
-static const NSTimeInterval LEANING = 0.45;
+static const NSTimeInterval LEANING = 0.5;
 
 /* The key of the keyboard or keyset, or the mouse button, of a part. */
 static IMKey IMKeyOfPart(NSString *part)
@@ -66,10 +68,13 @@ static int IMButtonOfPart(NSString *part)
   NSDictionary *alone;
   NSMutableSet *held;            /* parts that show as pressed */
   NSSet *glowing;                /* lamps that are on */
+  NSArray *parts;                /* their names, which the tooltips point to */
   NSString *pressing;
-  NSString *shown;
-  IMFraming framing, from;
+  IMFraming framing;
   NSTimeInterval leaning;
+  NSTimer *motion;               /* runs while leaning */
+  double progress;               /* 0 at the desk, 1 close up */
+  double fromProgress;
   unsigned flash[3];             /* refreshes a lamp stays on */
 }
 
@@ -84,7 +89,6 @@ static int IMButtonOfPart(NSString *part)
   owner = o;
   screens = [s copy];
   names = [n copy];
-  _status = @"";
   held = [NSMutableSet set];
   glowing = [NSSet set];
   NSData *data = [NSData dataWithContentsOfFile:
@@ -97,6 +101,7 @@ static int IMButtonOfPart(NSString *part)
       return nil;
     }
   scene = [[IMScene alloc] initWithLayout: layout];
+  parts = [scene parts];
   alone = [layout objectForKey: @"alone"];
   if ([screens count] == 1)
     {
@@ -107,6 +112,7 @@ static int IMButtonOfPart(NSString *part)
       bare = IMPicture(@"desk-bare.jpg");
       monitor = IMPicture(@"monitor.png");
       _close = YES;
+      progress = 1;
     }
   sunk = IMPicture(@"desk-down.jpg");
   lit = IMPicture(@"desk-lit.jpg");
@@ -147,56 +153,199 @@ static int IMButtonOfPart(NSString *part)
 
 - (void) resizeSubviewsWithOldSize: (NSSize)old
 {
-  leaning = 0;
-  framing = [self wantedFraming];
-  [self arrange];
+  [self rest];
 }
 
-- (IMFraming) wantedFraming
+- (BOOL) near
 {
-  return [scene framingForView: [self bounds].size close: _close || _withoutDesk];
+  return _close || _withoutDesk;
+}
+
+- (BOOL) whole
+{
+  return [[NSUserDefaults standardUserDefaults] boolForKey: IMPrefWholeScale];
+}
+
+- (IMFraming) framingWhenClose: (BOOL)close
+{
+  return [scene framingForView: [self bounds].size close: close whole: [self whole]];
+}
+
+/* Ends any movement and shows what is wanted. */
+- (void) rest
+{
+  [motion invalidate];
+  motion = nil;
+  leaning = 0;
+  progress = [self near] ? 1 : 0;
+  framing = [self framingWhenClose: [self near]];
+  for (IMScreenView *screen in screens)
+    {
+      screen.moving = NSZeroRect;
+    }
+  [self arrange];
+  [self tellTips];
+}
+
+- (void) tip: (NSRect)rect about: (NSString *)what
+{
+  if (!NSIsEmptyRect(rect))
+    {
+      [self addToolTipRect: rect owner: self
+                  userData: (__bridge void *)what];
+    }
+}
+
+/* Tooltips for what can be seen and clicked, where it now is. */
+- (void) tellTips
+{
+  [self removeAllToolTips];
+  if ([screens count] > 1 && [self near])
+    {
+      return;
+    }
+  IMFraming f = [self pictureFraming];
+
+  for (NSString *part in parts)
+    {
+      [self tip: IMFramed(f, [scene hitOf: part]) about: part];
+    }
+  if (![self near])
+    {
+      [self tip: IMFramed(f, [scene rect: @"cartridges"]) about: @"cartridges"];
+    }
+  if ([screens count] == 1 && !_withoutDesk)
+    {
+      /* The monitor's frame, in strips round the screen. */
+      NSRect m = IMFramed(f, [scene rect: @"monitor"]);
+      NSRect s = [[screens firstObject] frame];
+
+      [self tip: NSMakeRect(NSMinX(m), NSMinY(m), m.size.width, NSMinY(s) - NSMinY(m))
+          about: @"monitor"];
+      [self tip: NSMakeRect(NSMinX(m), NSMaxY(s), m.size.width, NSMaxY(m) - NSMaxY(s))
+          about: @"monitor"];
+      [self tip: NSMakeRect(NSMinX(m), NSMinY(s), NSMinX(s) - NSMinX(m), s.size.height)
+          about: @"monitor"];
+      [self tip: NSMakeRect(NSMaxX(s), NSMinY(s), NSMaxX(m) - NSMaxX(s), s.size.height)
+          about: @"monitor"];
+    }
+}
+
+- (NSString *) view: (NSView *)view stringForToolTip: (NSToolTipTag)tag
+              point: (NSPoint)point userData: (void *)data
+{
+  return IMPartDescription((__bridge NSString *)data);
 }
 
 /* The monitor of one Alto of a room, in the view. */
-- (NSRect) monitorOfMachine: (NSUInteger)i
+- (NSRect) monitorOfMachine: (NSUInteger)i close: (BOOL)close
 {
   NSSize view = [self bounds].size;
   NSArray *size = [alone objectForKey: @"size"];
   CGFloat w = [[size objectAtIndex: 0] doubleValue];
   CGFloat h = [[size objectAtIndex: 1] doubleValue];
+  NSRect screen = IMRectFromArray([alone objectForKey: @"screen"]);
   NSUInteger count = [screens count];
-  BOOL near = _close || _withoutDesk;
-  /* Above the keyboard when the desk is shown. */
-  CGFloat room = near ? view.height : floor(view.height * 0.7);
+
+  if (close)
+    {
+      /* The screens side by side, each as large as its share allows. */
+      CGFloat multiple = MIN(view.width / count / IM_ALTO_WIDTH,
+                             view.height / IM_ALTO_HEIGHT);
+      if ([self whole] && multiple >= 1)
+        {
+          multiple = floor(multiple);
+        }
+      CGFloat scale = multiple * IM_ALTO_HEIGHT / screen.size.height;
+
+      return NSMakeRect(view.width / 2 + (i - count / 2.0) * view.width / count
+                        + view.width / count / 2 - scale * NSMidX(screen),
+                        view.height / 2 - scale * NSMidY(screen), scale * w, scale * h);
+    }
+  /* Above the keyboard. */
+  CGFloat room = floor(view.height * 0.7);
   CGFloat scale = MIN(view.width / (count * w), room / h);
 
   return NSMakeRect(floor((view.width - count * w * scale) / 2 + i * w * scale),
-                    floor(room - h * scale - (near ? (room - h * scale) / 2 : 0)),
-                    floor(w * scale), floor(h * scale));
+                    floor(room - h * scale), floor(w * scale), floor(h * scale));
 }
 
-- (NSRect) screenFrame: (NSUInteger)i
+- (NSRect) monitorOfMachine: (NSUInteger)i
 {
+  return IMRectBetween([self monitorOfMachine: i close: NO],
+                       [self monitorOfMachine: i close: YES], progress);
+}
+
+/* The screen of an Alto in the view when at rest. */
+- (NSRect) screenFrame: (NSUInteger)i close: (BOOL)close
+{
+  NSRect screen;
+
   if ([screens count] == 1)
     {
-      return NSIntegralRect(IMFramed(framing, [scene rect: @"screen"]));
+      screen = IMFramed([self framingWhenClose: close], [scene rect: @"screen"]);
     }
-  NSRect box = [self monitorOfMachine: i];
-  NSRect screen = IMRectFromArray([alone objectForKey: @"screen"]);
-  IMFraming f = { box.size.width / [[[alone objectForKey: @"size"] objectAtIndex: 0]
-                                     doubleValue], box.origin };
+  else
+    {
+      NSRect box = [self monitorOfMachine: i close: close];
+      IMFraming f = { box.size.width / [[[alone objectForKey: @"size"] objectAtIndex: 0]
+                                         doubleValue], box.origin };
 
-  return NSIntegralRect(IMFramed(f, screen));
+      screen = IMFramed(f, IMRectFromArray([alone objectForKey: @"screen"]));
+    }
+  CGFloat multiple = screen.size.height / IM_ALTO_HEIGHT;
+
+  if (close && [self whole] && multiple > 0.999)
+    {
+      /* Exactly the multiple, not a pixel more or less. */
+      CGFloat n = round(multiple);
+
+      return NSMakeRect(round(NSMidX(screen) - n * IM_ALTO_WIDTH / 2),
+                        round(NSMidY(screen) - n * IM_ALTO_HEIGHT / 2),
+                        n * IM_ALTO_WIDTH, n * IM_ALTO_HEIGHT);
+    }
+  return NSIntegralRect(screen);
+}
+
+/* Where the Alto's picture is in a screen of that frame, in this view. */
+- (NSRect) pictureIn: (NSRect)frame
+{
+  CGFloat scale = MIN(frame.size.width / IM_ALTO_WIDTH,
+                      frame.size.height / IM_ALTO_HEIGHT);
+
+  if ([self whole] && scale >= 1)
+    {
+      scale = floor(scale + 0.001);
+    }
+  CGFloat w = floor(IM_ALTO_WIDTH * scale), h = floor(IM_ALTO_HEIGHT * scale);
+
+  return NSMakeRect(frame.origin.x + floor((frame.size.width - w) / 2),
+                    frame.origin.y + floor((frame.size.height - h) / 2), w, h);
 }
 
 - (void) arrange
 {
   for (NSUInteger i = 0; i < [screens count]; i++)
     {
-      NSView *screen = [screens objectAtIndex: i];
+      IMScreenView *screen = [screens objectAtIndex: i];
 
-      [screen setFrame: [self screenFrame: i]];
-      [[self window] invalidateCursorRectsForView: screen];
+      if (leaning == 0)
+        {
+          [screen setFrame: [self screenFrame: i close: [self near]]];
+          [[self window] invalidateCursorRectsForView: screen];
+        }
+      else
+        {
+          NSRect far = [self screenFrame: i close: NO];
+          NSRect near = [self screenFrame: i close: YES];
+          NSRect frame = NSIntegralRect(IMRectBetween(far, near, progress));
+          NSRect picture = IMRectBetween([self pictureIn: far], [self pictureIn: near],
+                                         progress);
+
+          [screen setFrame: frame];
+          screen.moving = NSOffsetRect(picture, -frame.origin.x, -frame.origin.y);
+        }
+      [screen setNeedsDisplay: YES];
     }
   [self setNeedsDisplay: YES];
 }
@@ -204,21 +353,20 @@ static int IMButtonOfPart(NSString *part)
 - (void) setWithoutDesk: (BOOL)without
 {
   _withoutDesk = without;
-  framing = [self wantedFraming];
-  [self arrange];
+  [self rest];
 }
 
 - (void) toggleClose
 {
   _close = !_close;
-  from = framing;
+  fromProgress = progress;
   leaning = [NSDate timeIntervalSinceReferenceDate];
-  if ([screens count] > 1)
+  if (motion == nil)
     {
-      leaning = 0;
-      framing = [self wantedFraming];
+      motion = [NSTimer scheduledTimerWithTimeInterval: 1.0 / 60 target: self
+        selector: @selector(lean:) userInfo: nil repeats: YES];
+      [[NSRunLoop currentRunLoop] addTimer: motion forMode: NSEventTrackingRunLoopMode];
     }
-  [self arrange];
 }
 
 - (BOOL) leanIn
@@ -232,24 +380,21 @@ static int IMButtonOfPart(NSString *part)
 }
 
 /* One frame of the movement towards or away from the screen. */
-- (void) lean
+- (void) lean: (NSTimer *)timer
 {
-  if (leaning == 0)
-    {
-      return;
-    }
   double t = MIN(1, ([NSDate timeIntervalSinceReferenceDate] - leaning) / LEANING);
-  double eased = t * t * (3 - 2 * t);
-  IMFraming to = [self wantedFraming];
+  double to = [self near] ? 1 : 0;
 
-  framing.scale = from.scale + (to.scale - from.scale) * eased;
-  framing.origin.x = floor(from.origin.x + (to.origin.x - from.origin.x) * eased);
-  framing.origin.y = floor(from.origin.y + (to.origin.y - from.origin.y) * eased);
   if (t >= 1)
     {
-      leaning = 0;
+      [self rest];
+      return;
     }
+  progress = fromProgress + (to - fromProgress) * IMEase(t);
+  framing = IMFramingBetween([self framingWhenClose: NO], [self framingWhenClose: YES],
+                             progress, [scene rect: @"screen"]);
   [self arrange];
+  [[self window] displayIfNeeded];
 }
 
 - (BOOL) isPartHeld: (NSString *)part
@@ -306,15 +451,12 @@ static int IMButtonOfPart(NSString *part)
           [pressed addObject: part];
         }
     }
-  if (![on isEqualToSet: (NSSet *)glowing] || ![pressed isEqualToSet: held]
-      || ![shown isEqualToString: _status])
+  if (![on isEqualToSet: (NSSet *)glowing] || ![pressed isEqualToSet: held])
     {
       glowing = on;
       held = pressed;
-      shown = _status;
       [self setNeedsDisplay: YES];
     }
-  [self lean];
 }
 
 /* Draws the piece of the picture that lies at "piece" into the view. */
@@ -369,17 +511,18 @@ static int IMButtonOfPart(NSString *part)
 {
   NSSize size = scene.size;
   BOOL single = [screens count] == 1;
-  BOOL near = _close || _withoutDesk;
+  BOOL near = [self near] && leaning == 0;
   IMFraming f = framing;
 
-  [[NSGraphicsContext currentContext]
-    setImageInterpolation: NSImageInterpolationHigh];
+  /* The fine filter is too slow for a movement. */
+  [[NSGraphicsContext currentContext] setImageInterpolation:
+    leaning == 0 ? NSImageInterpolationHigh : NSImageInterpolationLow];
   [IMColor(0.11, 0.09, 0.08, 1) set];
   NSRectFill([self bounds]);
   if (!single)
     {
       /* The wall, then the desk under the monitors when it is shown. */
-      f = [scene framingForView: [self bounds].size close: NO];
+      f = [self framingWhenClose: NO];
       f.origin.y = [self bounds].size.height - f.scale * size.height;
       [self draw: bare piece: NSMakeRect(0, 0, size.width, 80)
          framing: (IMFraming){ [self bounds].size.width / size.width, NSZeroPoint }];
@@ -409,27 +552,28 @@ static int IMButtonOfPart(NSString *part)
       [self draw: desk piece: NSMakeRect(0, 0, size.width, size.height) framing: f];
       [self continue: desk framing: f];
       [self drawStatesWithFraming: f];
-      /* Written on the note on the wall, as far as the monitor leaves it. */
-      NSRect note = [scene rect: @"note"];
-
-      note.size.width = MIN(NSMaxX(note), [scene rect: @"monitor"].origin.x) - note.origin.x;
-      note = IMFramed(f, NSInsetRect(note, 8, 8));
-      IMText(_status, note, MAX(8, floor(f.scale * 24)), NO, IMColor(0.16, 0.12, 0.06, 1),
-             NSLeftTextAlignment);
     }
+}
+
+/* Where the picture of the desk with its things lies, at rest. */
+- (IMFraming) pictureFraming
+{
+  if ([screens count] == 1)
+    {
+      return framing;
+    }
+  IMFraming f = [self framingWhenClose: NO];
+
+  f.origin.y = [self bounds].size.height - f.scale * scene.size.height;
+  return f;
 }
 
 /* Where in the picture of the desk a click was. */
 - (NSPoint) picturePoint: (NSEvent *)event
 {
   NSPoint p = [self convertPoint: [event locationInWindow] fromView: nil];
-  IMFraming f = framing;
+  IMFraming f = [self pictureFraming];
 
-  if ([screens count] > 1)
-    {
-      f = [scene framingForView: [self bounds].size close: NO];
-      f.origin.y = [self bounds].size.height - f.scale * scene.size.height;
-    }
   return NSMakePoint((p.x - f.origin.x) / f.scale, (p.y - f.origin.y) / f.scale);
 }
 
@@ -458,7 +602,7 @@ static int IMButtonOfPart(NSString *part)
 - (void) mouseDown: (NSEvent *)event
 {
   NSPoint point = [self picturePoint: event];
-  BOOL near = _close || _withoutDesk;
+  BOOL near = [self near];
 
   pressing = near && [screens count] > 1 ? nil : [scene partAt: point];
   if (pressing != nil)

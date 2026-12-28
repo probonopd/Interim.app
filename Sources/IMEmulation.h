@@ -55,6 +55,10 @@ typedef struct {
 - (void) setPaused: (BOOL)paused;
 - (BOOL) paused;
 - (void) setMuted: (BOOL)muted;
+/* 1 is a real Alto.  The Altos' sound is only heard at 1.  A computer that
+   cannot keep up runs them as fast as it can. */
+- (void) setSpeed: (double)factor;
+- (double) speed;
 
 - (void) altoKey: (int)key down: (BOOL)down;
 - (void) keysetKey: (int)key down: (BOOL)down;
@@ -81,8 +85,8 @@ typedef struct {
 - (BOOL) copyScreenOfMachine: (NSUInteger)machine into: (unsigned char *)bytes;
 /* nil, or why the machine halted. */
 - (NSString *) haltReasonOfMachine: (NSUInteger)machine;
-/* Such as "100 % of real time", nil while not yet measured. */
-- (NSString *) speedOfMachine: (NSUInteger)machine;
+/* How fast it really ran, 1 being a real Alto; 0 while not yet measured. */
+- (double) measuredSpeedOfMachine: (NSUInteger)machine;
 - (NSUInteger) printedPages;
 - (NSData *) printedPagesPDF;
 @end

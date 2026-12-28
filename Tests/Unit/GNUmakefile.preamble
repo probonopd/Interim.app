@@ -15,3 +15,4 @@ shelf_OBJC_FILES += ../../Sources/IMShelfView.m ../../Sources/IMArt.m
 ../../Sources/IMArt.m_FILE_FLAGS += -fobjc-arc
 scene_OBJC_FILES += ../../Sources/IMScene.m
 ../../Sources/IMScene.m_FILE_FLAGS += -fobjc-arc
+crt_OBJC_FILES += ../../Sources/IMCRT.m

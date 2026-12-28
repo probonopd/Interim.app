@@ -114,7 +114,10 @@ RUBBER = material("rubber", (20, 20, 20), 0.6)
 PAD = material("pad", (105, 108, 112), 0.9, grain=0.6, scale=9)
 INK = material("ink", (38, 34, 30), 0.6)
 PALE = material("pale", (226, 222, 210), 0.5)
-NOTE = material("note", (246, 224, 120), 0.85, grain=0.2)
+# The Alto's software calls its mouse buttons by these colors.  The real ones
+# were not painted, but here the colors say which one is which.
+BUTTONS = {name: material("button-" + name, color, 0.3) for name, color in
+           (("red", (190, 34, 28)), ("yellow", (228, 180, 24)), ("blue", (32, 84, 176)))}
 WHITE = material("white", (228, 226, 218), 0.35, grain=0.1)
 WALL = material("wall", (150, 143, 132), 0.9, grain=0.7, mottle=0.05, scale=1.6)
 DESK = wood("desk", (80, 48, 27), (146, 98, 58), 0.33)
@@ -372,7 +375,7 @@ def mouse():
         x = mx - 1.75 + 1.75 * i
         parts["mouse:" + name] = ([extrude(
             [(-19.4, 3.35), (-19.4, 3.95), (-15.8, 4.35), (-15.8, 3.8)],
-            x - 0.68, x + 0.68, KEYDARK, 0.3)], 0.35)
+            x - 0.68, x + 0.68, BUTTONS[name], 0.3)], 0.35)
     cable([(mx, -14.8, 1.8), (mx - 0.5, -10, 0.45), (25, -6, 0.45), (24, 2, 0.3),
            (23.4, 9, 0.6)], 0.22, RUBBER)
 
@@ -436,9 +439,6 @@ def furniture():
     box(-120, 120, 48, 50, -30, 110, WALL, 0)
     cartridge(-30.5, 13, 0.0, 0.25)
     cartridge(-31.0, 13.5, 2.05, -0.12, CREAM2)
-    parts["note"] = ([], 0)
-    # A note stuck to the wall beside the screen, written on by the app.
-    box(-36.6, -20.4, 47.0, 47.8, 22.0, 36.0, NOTE, 0.05)
 
 
 # ---------------------------------------------------------------- camera
@@ -543,7 +543,7 @@ def rocker(down):
 
 
 def shelf():
-    """A cartridge standing on its straight edge, and the wood of the shelf."""
+    """A cartridge standing on its straight edge."""
     for o in list(scene.collection.objects):
         if o.type != "LIGHT" and o.type != "CAMERA":
             bpy.data.objects.remove(o)
@@ -575,13 +575,6 @@ def shelf():
         render(name)
         for o in objs:
             bpy.data.objects.remove(o)
-    scene.render.film_transparent = False
-    board = box(-60, 60, 0, 4, -30, 30, DESK, 0)
-    camera((-32, 32), (-10, 10), 512 if DRAFT else 1024)
-    scene.camera.location.z = 0
-    scene.camera.data.shift_y = 0
-    render("wood.jpg", "JPEG")
-    bpy.data.objects.remove(board)
     return {"size": [260 if DRAFT else 384, round((260 if DRAFT else 384) * 0.95)],
             "label": layout}
 
@@ -617,7 +610,6 @@ def main():
     layout = {"size": [scene.render.resolution_x, scene.render.resolution_y],
               "screen": on_picture(cam, screen_points()),
               "monitor": on_picture(cam, monitor_points()),
-              "note": on_picture(cam, [(x, 47, z) for x in (-36.6, -20.4) for z in (22, 36)]),
               "cartridges": on_picture(cam, [(x, 8, z) for x in (-40, -21) for z in (0, 6)]),
               "parts": {}}
     for name, (objs, depth) in parts.items():

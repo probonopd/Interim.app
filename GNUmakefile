@@ -28,7 +28,7 @@ Interim_OBJC_FILES = main.m Sources/IMHelpText.m Sources/IMResources.m \
 	Sources/IMSetupPanel.m Sources/IMPreferences.m Sources/IMLauncher.m \
 	Sources/IMArt.m Sources/IMShelfView.m Sources/IMScene.m Sources/IMSceneView.m \
 	Sources/IMScreenView.m Sources/IMMachineWindow.m Sources/IMAppController.m \
-	Sources/IMMenus.m
+	Sources/IMMenus.m Sources/IMCRT.m
 Interim_OBJCC_FILES = Sources/IMCatalogue.mm Sources/IMEmulation.mm \
 	Sources/IMKeyMap.mm Sources/IMAudio.mm
 Interim_CC_FILES = $(UPSTREAM_SOURCES)
@@ -67,3 +67,5 @@ after-all::
 
 check:: all
 	gnustep-tests Tests
+	# gnustep-tests finds no .mm files by itself.
+	for test in Tests/Unit/*.mm; do gnustep-tests $$test || exit 1; done
