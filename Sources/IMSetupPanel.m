@@ -75,6 +75,21 @@ enum { Width = 480, Height = 150 };
   [window setDelegate: (id)self];
 }
 
+/* The window manager puts a window that is shown from a click in another
+   one underneath that one, so raise it again once the click is over. */
+- (void) show
+{
+  NSWindow *shown = window;
+
+  [shown makeKeyAndOrderFront: nil];
+  dispatch_async(dispatch_get_main_queue(), ^{
+    if ([shown isVisible])
+      {
+        [shown orderFrontRegardless];
+      }
+  });
+}
+
 - (BOOL) busy
 {
   return running != nil;
@@ -90,7 +105,7 @@ enum { Width = 480, Height = 150 };
 {
   if (running != nil)
     {
-      [window makeKeyAndOrderFront: nil];
+      [self show];
       NSBeep();
       return;
     }
@@ -173,7 +188,7 @@ enum { Width = 480, Height = 150 };
   [title setStringValue: [NSString stringWithFormat: @"Getting the disks for %@", demo]];
   [primary setTitle: @"Cancel"];
   [primary setKeyEquivalent: @"\e"];
-  [window makeKeyAndOrderFront: nil];
+  [self show];
   [self next];
 }
 
@@ -305,7 +320,7 @@ enum { Width = 480, Height = 150 };
   [status setStringValue: error];
   [primary setTitle: @"Try Again"];
   [primary setKeyEquivalent: @"\r"];
-  [window makeKeyAndOrderFront: nil];
+  [self show];
 }
 
 - (void) finish
