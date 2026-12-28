@@ -5,93 +5,13 @@
  */
 
 #import "IMMachineWindow.h"
-#import "IMArt.h"
-#import "IMDeskView.h"
+#import "IMSceneView.h"
 #import "IMKeyMap.h"
 #import "IMPreferences.h"
 #import "IMScreenView.h"
 #import "IMViews.h"
 
-/* The cabinet around each screen: its sides, and the chin with the name. */
-enum { IMBezel = 18, IMChin = 30, IMMargin = 12, IMStrip = 24 };
-
 @interface IMMachineWindow () <NSWindowDelegate>
-@end
-
-@interface IMMachineContent : IMWoodView
-@property (copy) NSArray *screens;
-@property (copy) NSArray *names;
-@property (strong) IMDeskView *desk;
-@property (copy) NSString *status;
-@property NSUInteger focused;
-@end
-
-@implementation IMMachineContent
-- (void) resizeSubviewsWithOldSize: (NSSize)old
-{
-  [self arrange];
-}
-
-- (CGFloat) deskWidth
-{
-  return [_desk isHidden] ? 0 : IMDeskWidth;
-}
-
-/* Lays the screens side by side in equal cells, the desk at their right. */
-- (void) arrange
-{
-  NSSize size = [self bounds].size;
-  NSUInteger count = [_screens count];
-  CGFloat strip = [_desk isHidden] ? IMStrip : 0;
-  CGFloat cell = floor((size.width - [self deskWidth]) / count);
-  CGFloat width = cell - 2 * (IMMargin + IMBezel);
-  CGFloat height = size.height - strip - 2 * IMMargin - IMBezel - IMChin;
-  CGFloat scale = MAX(0.1, MIN(width / IM_ALTO_WIDTH, height / IM_ALTO_HEIGHT));
-  NSSize screen = NSMakeSize(floor(IM_ALTO_WIDTH * scale),
-                             floor(IM_ALTO_HEIGHT * scale));
-
-  for (NSUInteger i = 0; i < count; i++)
-    {
-      NSView *view = [_screens objectAtIndex: i];
-
-      [view setFrame: NSMakeRect(floor(i * cell + (cell - screen.width) / 2),
-        floor(strip + IMMargin + IMChin + (height - screen.height) / 2),
-        screen.width, screen.height)];
-      [[self window] invalidateCursorRectsForView: view];
-    }
-  [_desk setFrame: NSMakeRect(size.width - IMDeskWidth, 0, IMDeskWidth,
-                              size.height)];
-  [self setNeedsDisplay: YES];
-}
-
-- (void) drawRect: (NSRect)dirty
-{
-  [super drawRect: dirty];
-  for (NSUInteger i = 0; i < [_screens count]; i++)
-    {
-      NSRect screen = [[_screens objectAtIndex: i] frame];
-      NSRect cabinet = NSMakeRect(screen.origin.x - IMBezel, screen.origin.y - IMChin,
-                                  screen.size.width + 2 * IMBezel,
-                                  screen.size.height + IMBezel + IMChin);
-      BOOL focused = i == _focused;
-
-      IMCabinet(cabinet, 16, NO);
-      /* The mask of the tube. */
-      [IMColor(0.12, 0.11, 0.1, 1) set];
-      [IMRounded(NSInsetRect(screen, -6, -6), 8) fill];
-      IMText([_names objectAtIndex: i],
-             NSMakeRect(screen.origin.x + 16, cabinet.origin.y + 3,
-                        screen.size.width - 32, 17), 12, focused,
-             IMColor(0.22, 0.19, 0.14, 1), NSCenterTextAlignment);
-      IMLamp(NSMakePoint(NSMaxX(screen) - 6, cabinet.origin.y + 13), 4,
-             IMColor(0.3, 0.95, 0.35, 1), focused);
-    }
-  if ([_desk isHidden])
-    {
-      IMText(_status, NSMakeRect(IMMargin, 4, [self bounds].size.width - 2 * IMMargin, 17),
-             11, NO, [NSColor whiteColor], NSCenterTextAlignment);
-    }
-}
 @end
 
 @implementation IMMachineWindow
@@ -99,7 +19,7 @@ enum { IMBezel = 18, IMChin = 30, IMMargin = 12, IMStrip = 24 };
   IMEmulation *emulation;
   IMDemo *demo;
   NSWindow *window;
-  IMMachineContent *content;
+  IMSceneView *content;
   NSTimer *timer;
   NSMutableArray *screens;
   NSUInteger tick;
@@ -115,46 +35,36 @@ enum { IMBezel = 18, IMChin = 30, IMMargin = 12, IMStrip = 24 };
   demo = d;
 
   NSUInteger count = [emulation machineCount];
-  NSRect visible = [[NSScreen mainScreen] visibleFrame];
-  BOOL desk = [[NSUserDefaults standardUserDefaults] boolForKey: IMPrefDesk];
-  CGFloat side = desk ? IMDeskWidth : 0;
-  CGFloat around = 2 * (IMMargin + IMBezel);
-  CGFloat above = 2 * IMMargin + IMBezel + IMChin + (desk ? 0 : IMStrip);
-  CGFloat scale = MIN(1.0, MIN((visible.size.height - 80 - above) / IM_ALTO_HEIGHT,
-    (visible.size.width - 40 - side - count * around) / (count * IM_ALTO_WIDTH)));
-  NSSize size = NSMakeSize(count * (floor(IM_ALTO_WIDTH * scale) + around) + side,
-    MAX(floor(IM_ALTO_HEIGHT * scale) + above, desk ? IMDeskHeight : 0));
-
-  window = IMWindow(size, demo.name,
-    NSTitledWindowMask | NSClosableWindowMask | NSMiniaturizableWindowMask
-    | NSResizableWindowMask);
-  [window setContentMinSize:
-    NSMakeSize(count * 240 + side, desk ? IMDeskHeight : 360)];
-  [window setDelegate: self];
-  [window setAcceptsMouseMovedEvents: YES];
-
-  content = [[IMMachineContent alloc]
-    initWithFrame: NSMakeRect(0, 0, size.width, size.height)];
-  [content setAutoresizingMask: NSViewWidthSizable | NSViewHeightSizable];
-  [content setAutoresizesSubviews: YES];
   screens = [NSMutableArray array];
   NSMutableArray *names = [NSMutableArray array];
   for (NSUInteger i = 0; i < count; i++)
     {
-      IMScreenView *screen = [[IMScreenView alloc] initWithEmulation: emulation
-                                                             machine: i];
-
-      [content addSubview: screen];
-      [screens addObject: screen];
+      [screens addObject: [[IMScreenView alloc] initWithEmulation: emulation
+                                                          machine: i]];
       [names addObject: [emulation labelOfMachine: i] ?: @""];
     }
-  content.screens = screens;
-  content.names = names;
-  content.desk = [[IMDeskView alloc] initWithEmulation: emulation owner: self];
-  [content.desk setHidden: !desk];
-  [content addSubview: content.desk];
+  content = [[IMSceneView alloc] initWithEmulation: emulation owner: self
+                                           screens: screens names: names];
+  content.withoutDesk = ![[NSUserDefaults standardUserDefaults] boolForKey: IMPrefDesk];
+
+  /* As large as the screen of this computer allows. */
+  NSSize natural = [content naturalSize];
+  NSRect visible = [[NSScreen mainScreen] visibleFrame];
+  CGFloat scale = MIN(1.0, MIN((visible.size.height - 60) / natural.height,
+                               (visible.size.width - 40) / natural.width));
+  NSSize size = NSMakeSize(floor(natural.width * scale), floor(natural.height * scale));
+
+  window = IMWindow(size, demo.name,
+    NSTitledWindowMask | NSClosableWindowMask | NSMiniaturizableWindowMask
+    | NSResizableWindowMask);
+  [window setContentMinSize: NSMakeSize(480, 420)];
+  [window setDelegate: self];
+  [window setAcceptsMouseMovedEvents: YES];
+  [content setAutoresizingMask: NSViewWidthSizable | NSViewHeightSizable];
+  [content setAutoresizesSubviews: YES];
   [window setContentView: content];
-  [content arrange];
+  [content setFrameSize: size];
+  [content resizeSubviewsWithOldSize: size];
 
   NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
   [center addObserver: self selector: @selector(focusChanged:)
@@ -184,15 +94,22 @@ enum { IMBezel = 18, IMChin = 30, IMMargin = 12, IMStrip = 24 };
 {
   [emulation setMuted:
     ![[NSUserDefaults standardUserDefaults] boolForKey: IMPrefSound]];
-  [content.desk setHidden:
-    ![[NSUserDefaults standardUserDefaults] boolForKey: IMPrefDesk]];
-  [content arrange];
+  content.withoutDesk = ![[NSUserDefaults standardUserDefaults] boolForKey: IMPrefDesk];
 }
 
 - (void) focusChanged: (NSNotification *)note
 {
-  content.focused = [emulation focusedMachine];
   [content setNeedsDisplay: YES];
+}
+
+- (void) toggleClose: (id)sender
+{
+  [content toggleClose];
+}
+
+- (BOOL) isClose
+{
+  return [content isClose];
 }
 
 - (void) show
@@ -211,7 +128,7 @@ enum { IMBezel = 18, IMChin = 30, IMMargin = 12, IMStrip = 24 };
     {
       [screen refresh];
     }
-  [content.desk refresh];
+  [content refresh];
   if (tick++ % 15 == 0)
     {
       [self showStatus];
@@ -230,7 +147,7 @@ enum { IMBezel = 18, IMChin = 30, IMMargin = 12, IMStrip = 24 };
     }
   else if ([emulation isOff: m])
     {
-      text = @"Off. Press BOOT to start it.";
+      text = @"Off. Flip LOAD / RUN to start it.";
     }
   else if ([emulation paused])
     {
@@ -250,8 +167,6 @@ enum { IMBezel = 18, IMChin = 30, IMMargin = 12, IMStrip = 24 };
   if (![content.status isEqualToString: text])
     {
       content.status = text;
-      content.desk.status = text;
-      [content setNeedsDisplay: YES];
     }
 }
 

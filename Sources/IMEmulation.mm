@@ -247,6 +247,7 @@ private:
   NSUInteger focused;
   BOOL paused;
   unsigned keysetBits, mouseBits;
+  NSMutableIndexSet *keys;
 }
 
 - (instancetype) initWithResources: (NSString *)resources
@@ -391,6 +392,18 @@ private:
   std::lock_guard<RoomLock> lock(altos->locks);
   InputPacer *pacer = altos->focus->input()->pacer();
 
+  if (keys == nil)
+    {
+      keys = [NSMutableIndexSet indexSet];
+    }
+  if (down)
+    {
+      [keys addIndex: key];
+    }
+  else
+    {
+      [keys removeIndex: key];
+    }
   if (down)
     {
       pacer->keyDown(static_cast<AltoKey>(key));
@@ -460,6 +473,7 @@ private:
       altos->focus->input()->pacer()->releaseAll();
     }
   keysetBits = mouseBits = 0;
+  [keys removeAllIndexes];
 }
 
 - (unsigned) keysetHeld
@@ -470,6 +484,11 @@ private:
 - (unsigned) mouseHeld
 {
   return mouseBits;
+}
+
+- (BOOL) isKeyHeld: (int)key
+{
+  return [keys containsIndex: key];
 }
 
 - (IMLights) lightsOfMachine: (NSUInteger)machine

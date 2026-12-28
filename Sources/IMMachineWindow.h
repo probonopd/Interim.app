@@ -20,6 +20,8 @@
 
 - (void) paste: (id)sender;
 - (void) togglePause: (id)sender;
+- (void) toggleClose: (id)sender;
+- (BOOL) isClose;
 - (void) togglePower: (id)sender;
 - (void) typeCommand: (id)sender;      /* sender: representedObject */
 - (void) pressAltoKey: (int)key;

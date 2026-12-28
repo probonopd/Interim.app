@@ -128,49 +128,45 @@ enum { ItemWidth = 118, ItemHeight = 152, Packet = 98 };
   return picture;
 }
 
-/* A disk cartridge: a thick square of plastic with a paper label. */
+/* A disk cartridge standing on the shelf, a picture stuck on its label. */
 - (void) drawCartridge: (IMDemo *)demo in: (NSRect)cell selected: (BOOL)selected
 {
-  static const CGFloat hues[] = { 0.0, 0.08, 0.13, 0.33, 0.55, 0.62, 0.78 };
-  NSColor *color = [NSColor colorWithCalibratedHue: hues[[demo.identifier hash] % 7]
-                                        saturation: 0.6 brightness: 0.68 alpha: 1];
-  NSRect pack = NSMakeRect(NSMidX(cell) - Packet / 2, NSMinY(cell) + 12, Packet, Packet);
+  static NSImage *white, *old;
+  static NSRect place;
 
+  if (white == nil)
+    {
+      white = IMPicture(@"cartridge.png");
+      old = IMPicture(@"cartridge-old.png");
+      place = IMCartridgeLabel();
+    }
+  NSRect pack = NSMakeRect(NSMidX(cell) - Packet / 2, NSMinY(cell) + 14, Packet,
+                           floor(Packet * 0.95));
   if (selected)
     {
-      /* It is pulled out of the shelf, in a halo. */
-      pack.origin.y -= 6;
-      for (int i = 7; i > 0; i -= 2)
-        {
-          [IMColor(1, 0.93, 0.5, 0.2) set];
-          [IMRounded(NSInsetRect(pack, -i, -i), 9 + i) fill];
-        }
+      /* It is pulled out of the shelf. */
+      pack = NSInsetRect(pack, -5, -5);
+      pack.origin.y -= 4;
     }
-  [IMColor(0, 0, 0, 0.35) set];
-  [IMRounded(NSOffsetRect(pack, 4, 3), 9) fill];
-  IMShade(IMRounded(pack, 9),
-          [color blendedColorWithFraction: 0.25 ofColor: [NSColor whiteColor]],
-          [color blendedColorWithFraction: 0.3 ofColor: [NSColor blackColor]], YES);
-  [IMColor(1, 1, 1, 0.35) set];
-  [IMRounded(NSInsetRect(pack, 2, 2), 7) stroke];
+  [(([demo.identifier hash] % 3) == 0 ? old : white) drawInRect: pack
+    fromRect: NSZeroRect operation: NSCompositeSourceOver fraction: 1
+    respectFlipped: YES hints: nil];
 
-  NSRect label = NSInsetRect(pack, 11, 9);
-
-  label.size.height -= 10;
-  [IMColor(0.96, 0.94, 0.88, 1) set];
-  [IMRounded(label, 3) fill];
+  NSRect label = NSMakeRect(pack.origin.x + place.origin.x * pack.size.width,
+                            pack.origin.y + place.origin.y * pack.size.height,
+                            place.size.width * pack.size.width,
+                            place.size.height * pack.size.height);
   NSImage *picture = [self pictureOf: demo];
   NSRect art = NSInsetRect(label, 3, 3);
+
   if (picture != nil)
     {
       NSSize size = [picture size];
-      CGFloat scale = MIN(art.size.width / size.width, art.size.height / size.height);
-      NSSize fit = NSMakeSize(floor(size.width * scale), floor(size.height * scale));
+      /* The top of the picture, as much as fills the label. */
+      CGFloat height = MIN(size.height, floor(size.width * art.size.height / art.size.width));
 
-      [picture drawInRect: NSMakeRect(floor(NSMidX(art) - fit.width / 2),
-                                      floor(NSMidY(art) - fit.height / 2),
-                                      fit.width, fit.height)
-                 fromRect: NSZeroRect
+      [picture drawInRect: art
+                 fromRect: NSMakeRect(0, size.height - height, size.width, height)
                 operation: NSCompositeSourceOver
                  fraction: 1
            respectFlipped: YES
@@ -178,16 +174,8 @@ enum { ItemWidth = 118, ItemHeight = 152, Packet = 98 };
     }
   else
     {
-      IMText(demo.room ? @"Room" : @"Alto", NSOffsetRect(art, 0, 20), 15, YES,
-             IMColor(0.3, 0.25, 0.2, 1), NSCenterTextAlignment);
-    }
-  /* The grip at the bottom edge. */
-  for (int i = 0; i < 9; i++)
-    {
-      [IMColor(0, 0, 0, 0.35) set];
-      NSRectFillUsingOperation(NSMakeRect(NSMidX(pack) - 27 + i * 6,
-                                          NSMaxY(pack) - 14, 3, 8),
-                               NSCompositeSourceOver);
+      IMText(demo.room ? @"Room" : @"Alto", NSInsetRect(art, 0, art.size.height / 3), 14,
+             YES, IMColor(0.2, 0.17, 0.14, 1), NSCenterTextAlignment);
     }
 }
 
@@ -195,7 +183,7 @@ enum { ItemWidth = 118, ItemHeight = 152, Packet = 98 };
 {
   IMWood(dirty, YES);
   /* The dark back of the shelves. */
-  [IMColor(0.08, 0.03, 0, 0.35) set];
+  [IMColor(0.05, 0.02, 0, 0.45) set];
   NSRectFillUsingOperation(dirty, NSCompositeSourceOver);
 
   NSUInteger rows = ceil([self bounds].size.height / ItemHeight);
@@ -204,12 +192,13 @@ enum { ItemWidth = 118, ItemHeight = 152, Packet = 98 };
       NSRect plank = NSMakeRect(0, row * ItemHeight + ItemHeight - 40,
                                 [self bounds].size.width, 40);
 
+      /* The shadow under the plank above, then the plank. */
+      IMShade([NSBezierPath bezierPathWithRect:
+                 NSMakeRect(0, row * ItemHeight, plank.size.width, 40)],
+              IMColor(0, 0, 0, 0.5), IMColor(0, 0, 0, 0), YES);
       IMWood(plank, YES);
-      IMShade([NSBezierPath bezierPathWithRect: plank], IMColor(1, 0.85, 0.6, 0.35),
+      IMShade([NSBezierPath bezierPathWithRect: plank], IMColor(1, 0.85, 0.6, 0.25),
               IMColor(0, 0, 0, 0.45), YES);
-      [IMColor(1, 0.9, 0.7, 0.7) set];
-      NSRectFillUsingOperation(NSMakeRect(0, plank.origin.y, plank.size.width, 1),
-                               NSCompositeSourceOver);
     }
   for (NSUInteger i = 0; i < [_demos count]; i++)
     {
@@ -223,8 +212,8 @@ enum { ItemWidth = 118, ItemHeight = 152, Packet = 98 };
       [self drawCartridge: demo in: cell selected: i == chosen];
       /* The name, on a strip of tape on the plank. */
       NSRect tape = NSMakeRect(cell.origin.x + 5, NSMaxY(cell) - 36, ItemWidth - 10, 32);
-      [(i == chosen ? IMColor(1, 0.92, 0.45, 1) : IMColor(0.94, 0.92, 0.85, 0.95)) set];
-      [IMRounded(tape, 3) fill];
+      [(i == chosen ? IMColor(1, 0.92, 0.45, 1) : IMColor(0.91, 0.88, 0.79, 0.95)) set];
+      NSRectFillUsingOperation(tape, NSCompositeSourceOver);
       IMText(demo.name, NSInsetRect(tape, 3, 1), 10, i == chosen,
              IMColor(0.12, 0.08, 0.05, 1), NSCenterTextAlignment);
     }

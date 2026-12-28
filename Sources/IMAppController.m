@@ -202,6 +202,12 @@
     {
       return NO;
     }
+  if (action == @selector(toggleClose:))
+    {
+      [item setState: [machine isClose] ? NSOnState : NSOffState];
+      return machine != nil
+        && [[NSUserDefaults standardUserDefaults] boolForKey: IMPrefDesk];
+    }
   if (action == @selector(togglePause:))
     {
       [item setTitle: [[machine emulation] paused] ? @"Resume" : @"Pause"];
@@ -237,6 +243,11 @@
 - (void) paste: (id)sender
 {
   [machine paste: sender];
+}
+
+- (void) toggleClose: (id)sender
+{
+  [machine toggleClose: sender];
 }
 
 - (void) togglePause: (id)sender

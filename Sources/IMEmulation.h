@@ -67,6 +67,7 @@ typedef struct {
    bit 0 RED, 1 BLUE, 2 YELLOW of the mouse. */
 - (unsigned) keysetHeld;
 - (unsigned) mouseHeld;
+- (BOOL) isKeyHeld: (int)key;
 /* What the drives did since the last call. */
 - (IMLights) lightsOfMachine: (NSUInteger)machine;
 - (void) playNoise: (IMNoise)noise;

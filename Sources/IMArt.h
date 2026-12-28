@@ -19,12 +19,11 @@ static inline NSColor *IMColor(CGFloat r, CGFloat g, CGFloat b, CGFloat a)
 NSBezierPath *IMRounded(NSRect rect, CGFloat radius);
 /* A gradient that runs from the top of the screen to the bottom. */
 void IMShade(NSBezierPath *path, NSColor *top, NSColor *bottom, BOOL flipped);
+/* A picture of Art/ whose size in points is its size in pixels. */
+NSImage *IMPicture(NSString *name);
+/* The rectangle that tools/render-art.py noted under "key" of "cartridge". */
+NSRect IMCartridgeLabel(void);
 void IMWood(NSRect rect, BOOL flipped);
-/* The pale enamel of the Alto's cabinet. */
-void IMCabinet(NSRect rect, CGFloat radius, BOOL flipped);
-/* A raised cap such as a key or button, sunk when down. */
-void IMCap(NSRect rect, CGFloat radius, NSColor *color, BOOL down, BOOL flipped);
-void IMLamp(NSPoint center, CGFloat radius, NSColor *color, BOOL lit);
 void IMText(NSString *text, NSRect rect, CGFloat size, BOOL bold, NSColor *color,
             NSTextAlignment alignment);
 

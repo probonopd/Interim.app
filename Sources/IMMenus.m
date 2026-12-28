@@ -53,6 +53,7 @@ NSMenu *IMMainMenu(void)
   add(menu, @"Select All", @selector(selectAll:), @"a");
 
   menu = submenu(main, @"Alto");
+  add(menu, @"Look Closer", @selector(toggleClose:), @"l");
   add(menu, @"Pause", @selector(togglePause:), @".");
   add(menu, @"Power Off", @selector(togglePower:), @"");
   add(menu, @"Restart Demo", @selector(restartDemo:), @"r");

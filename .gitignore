@@ -7,3 +7,4 @@ tests.sum
 Tests/Unit/Sources/
 oldtests.log
 oldtests.sum
+Tests/Unit/GNUmakefile

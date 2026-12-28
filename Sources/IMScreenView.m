@@ -8,6 +8,7 @@
 #import "IMArt.h"
 #import "IMKeyMap.h"
 #import "IMPreferences.h"
+#import "IMSceneView.h"
 
 NSString *const IMScreenFocused = @"IMScreenFocused";
 
@@ -53,9 +54,15 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
   return YES;
 }
 
+/* A dark tube shows the glass of the picture behind. */
+- (BOOL) isDark
+{
+  return wasOff && [self sinceSwitched] >= 1;
+}
+
 - (BOOL) isOpaque
 {
-  return YES;
+  return ![self isDark];
 }
 
 - (BOOL) acceptsFirstResponder
@@ -161,6 +168,10 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
 
 - (void) drawRect: (NSRect)dirty
 {
+  if ([self isDark])
+    {
+      return;
+    }
   [[NSColor blackColor] set];
   NSRectFill([self bounds]);
   [[NSGraphicsContext currentContext]
@@ -321,8 +332,15 @@ enum { IMLeftShiftCode = 50, IMRightShiftCode = 62 };
   [emulation mouseButton: buttons[host] down: NO];
 }
 
+/* The first click from across the desk only leans towards the screen. */
 - (void) mouseDown: (NSEvent *)event
 {
+  if ([[self superview] respondsToSelector: @selector(leanIn)]
+      && [(IMSceneView *)[self superview] leanIn])
+    {
+      [[self window] makeFirstResponder: self];
+      return;
+    }
   BOOL alt = ([event modifierFlags] & NSAlternateKeyMask) != 0
     && [[NSUserDefaults standardUserDefaults] boolForKey: IMPrefAltClick];
 
