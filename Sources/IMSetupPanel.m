@@ -8,6 +8,7 @@
 #import "IMViews.h"
 
 /* What upstream's README says the files take, to draw the progress bar. */
+/* What a full download leaves on disk before it is trimmed. */
 static const double IM_EXPECTED_BYTES = 2.3e9;
 
 @implementation IMSetupPanel
@@ -22,6 +23,9 @@ static const double IM_EXPECTED_BYTES = 2.3e9;
   NSTimer *timer;
   IMScript *running;
   NSArray *packs;
+  NSArray *allPacks;
+  NSArray *alone;
+  BOOL fetching;
   NSString *demo;
   NSMutableArray *steps;
   void (^ready)(void);
@@ -31,10 +35,12 @@ static const double IM_EXPECTED_BYTES = 2.3e9;
 enum { Width = 480, Height = 150 };
 
 - (instancetype) initWithResources: (IMResources *)r
+                          allPacks: (NSArray *)all
 {
   if ((self = [super init]) != nil)
     {
       resources = r;
+      allPacks = [all copy];
     }
   return self;
 }
@@ -122,6 +128,20 @@ enum { Width = 480, Height = 150 };
   [fetched removeObjectsInArray: built];
   /* The build scripts need the PROMs and other packs. */
   needsFetch = [fetched count] > 0;
+  /* A few files that sites have as they are need no full download. */
+  alone = nil;
+  if ([builds count] == 0 && [resources canFetchAlone: missing])
+    {
+      alone = [missing copy];
+      needsFetch = NO;
+    }
+  /* A build reads more disks than the one it makes, which a fetch of
+     single files may not have brought. */
+  if ([builds count] > 0
+      && [[resources missingForPacks: [resources recipeInputs]] count] > 0)
+    {
+      needsFetch = YES;
+    }
   NSArray *tools = [IMResources missingCommandsForBuilding: [builds count] > 0];
   if ([tools count] > 0)
     {
@@ -141,6 +161,10 @@ enum { Width = 480, Height = 150 };
         }
     }
   steps = [NSMutableArray array];
+  if (alone != nil)
+    {
+      [steps addObject: @"fetch-some.sh"];
+    }
   if (needsFetch)
     {
       [steps addObject: @"fetch-resources.sh"];
@@ -171,10 +195,13 @@ enum { Width = 480, Height = 150 };
     }
   NSString *script = [steps objectAtIndex: 0];
   BOOL fetch = [script isEqualToString: @"fetch-resources.sh"];
+  BOOL some = [script isEqualToString: @"fetch-some.sh"];
 
   [steps removeObjectAtIndex: 0];
+  fetching = fetch;
   [status setStringValue: fetch
-    ? @"Downloading and verifying the Alto's PROMs and disks (about 2 GB)..."
+    ? @"Once: 220 MB to download, 2 GB free space to unpack..."
+    : some ? @"Downloading and verifying..."
     : @"Building a disk on an emulated Alto..."];
   [bar setIndeterminate: !fetch];
   [bar setDoubleValue: 0];
@@ -184,7 +211,13 @@ enum { Width = 480, Height = 150 };
       timer = [NSTimer scheduledTimerWithTimeInterval: 3 target: self
         selector: @selector(measure:) userInfo: nil repeats: YES];
     }
-  running = [[IMScript alloc] initWithResources: resources name: script];
+  NSArray *arguments = some
+    ? [@[ [resources resources],
+          [[resources folder] stringByAppendingPathComponent: @"Sources.txt"] ]
+        arrayByAddingObjectsFromArray: alone]
+    : @[];
+  running = [[IMScript alloc] initWithResources: resources name: script
+                                      arguments: arguments];
   __weak IMSetupPanel *weak = self;
   BOOL started = [running
     start: ^(NSString *line) { [weak line: line]; }
@@ -234,6 +267,11 @@ enum { Width = 480, Height = 150 };
 
 - (void) done: (NSString *)error
 {
+  /* A failed download keeps what it has, so that trying again is short. */
+  if (fetching && (error == nil || [[resources missingForPacks: packs] count] == 0))
+    {
+      [resources trimKeeping: allPacks];
+    }
   running = nil;
   [timer invalidate];
   timer = nil;

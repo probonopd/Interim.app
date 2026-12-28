@@ -50,6 +50,40 @@ int main(void)
            @"disks/trident/ivy.dsk300" ]]),
         (@[ @"build-tex-pack.sh", @"build-ivy-pack.sh" ]),
         "only packs that no site has are built");
+      put([[r folder] stringByAppendingPathComponent: @"Sources.txt"],
+        @"contralto2/ROM/u1\thttp://x/u1\ndisks/p.dsk\thttp://x/p\n");
+      PASS([r canFetchAlone: (@[ @"contralto2/ROM", @"disks/p.dsk" ])],
+        "files some site has as they are can be fetched alone");
+      PASS(![r canFetchAlone: (@[ @"disks/p.dsk", @"disks/q.dsk" ])],
+        "not those upstream has to put together");
+
+      NSString *kept = [[r restricted] stringByAppendingPathComponent: @"disks/k.dsk"];
+      NSString *rom = [[r restricted] stringByAppendingPathComponent: @"contralto2/ROM/u1"];
+      NSString *extra = [[r restricted] stringByAppendingPathComponent: @"chm/big"];
+      NSString *cache = [[r resources] stringByAppendingPathComponent: @".cache/repo/f"];
+      put(kept, @"k");
+      put(rom, @"rom");
+      put(extra, @"extra");
+      put(cache, @"cache");
+      put([[r resources] stringByAppendingPathComponent: @".cache/alto_files/f"], @"f");
+      put([[r folder] stringByAppendingPathComponent: @"tools/z-pack/compile.room.json"],
+        @"{\"drive0\": \"disks/s.dsk\", \"drive1\": \"disks/s-in-progress.dsk\"}");
+      put([[r resources] stringByAppendingPathComponent: @"MANIFEST.sha256"],
+        @"00  restricted/disks/s.dsk\n");
+      NSString *source = [[r restricted] stringByAppendingPathComponent: @"disks/s.dsk"];
+      put(source, @"s");
+      PASS_EQUAL([r recipeInputs], (@[ @"disks/s.dsk" ]),
+        "the disks a build reads are known");
+      [r trimKeeping: (@[ @"disks/k.dsk" ])];
+      NSFileManager *files = [NSFileManager defaultManager];
+      PASS([files fileExistsAtPath: kept] && [files fileExistsAtPath: rom]
+           && [files fileExistsAtPath: source],
+        "trimming keeps the PROMs, the disks of demos and build sources");
+      PASS(![files fileExistsAtPath: extra] && ![files fileExistsAtPath: pack]
+           && ![files fileExistsAtPath: cache],
+        "and drops the rest");
+      put(pack, @"pack");
+
       PASS([r removeDownloads: &error]
            && ![[NSFileManager defaultManager] fileExistsAtPath: pack],
         "downloads can be removed");

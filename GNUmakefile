@@ -55,14 +55,15 @@ BUNDLE_UPSTREAM = Interim.app/Resources/Upstream
 after-all::
 	rm -rf $(BUNDLE_UPSTREAM)
 	$(MKDIRS) $(BUNDLE_UPSTREAM)/resources $(BUNDLE_UPSTREAM)/cpp
-	cp -a Interim/tools Interim/*.sh Interim/LICENSE Interim/THIRD-PARTY-NOTICES.md \
+	cp -a fetch-some.sh Sources.txt Interim/tools Interim/*.sh Interim/LICENSE Interim/THIRD-PARTY-NOTICES.md \
 	  $(BUNDLE_UPSTREAM)/
 	cp -a Interim/resources/MANIFEST.sha256 Interim/resources/runs Interim/resources/rooms \
 	  Interim/resources/help Interim/resources/screenshots $(BUNDLE_UPSTREAM)/resources/
 	cp -a Interim/cpp/common.mk Interim/cpp/warning-flags.rsp Interim/cpp/Interim \
 	  Interim/cpp/InterimShared Interim/cpp/InterimPlatform Interim/cpp/InterimHost \
 	  Interim/cpp/InterimTools $(BUNDLE_UPSTREAM)/cpp/
-	git -C Interim rev-parse HEAD > $(BUNDLE_UPSTREAM)/VERSION 2>/dev/null || date +%s > $(BUNDLE_UPSTREAM)/VERSION
+	# The copy in the Library is renewed when upstream or our files change.
+	{ git -C Interim rev-parse HEAD 2>/dev/null || date +%s; cat fetch-some.sh Sources.txt | cksum; } > $(BUNDLE_UPSTREAM)/VERSION
 
 check:: all
 	gnustep-tests Tests

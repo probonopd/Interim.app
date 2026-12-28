@@ -32,8 +32,21 @@ sudo make install
 ## Disks and ROMs
 
 They are Xerox's and are not part of this project. The app downloads them when a demo
-first needs them (about 2.1 GB, once) into `~/Library/ApplicationSupport/Interim`,
-checking them against upstream's checksums. Preferences shows their size and removes them.
+first needs them into `~/Library/ApplicationSupport/Interim`, checking them against
+upstream's checksums. Preferences shows their size and removes them.
+
+- Most demos (18 of the 25 highlights among them) get only the PROMs and their own
+  disk, about 3 MB.
+- The other disks are put together from whole archives. The first such demo downloads
+  about 220 MB and needs 2 GB of free space while unpacking. About 550 MB stay, with
+  the disks of every demo.
+
+`Sources.txt` lists where single files come from. Regenerate it after updating the
+emulator, from a Library that has just run upstream's `fetch-resources.sh`:
+
+```bash
+python3 -I tools/list-sources.py FOLDER/resources Interim > Sources.txt
+```
 
 ## Updating the emulator
 

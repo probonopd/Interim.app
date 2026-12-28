@@ -172,6 +172,116 @@ static BOOL IMReplace(NSString *source, NSString *target, NSError **error)
   return missing;
 }
 
+- (BOOL) canFetchAlone: (NSArray *)names
+{
+  NSString *list = [NSString stringWithContentsOfFile:
+    [[self folder] stringByAppendingPathComponent: @"Sources.txt"]
+    encoding: NSUTF8StringEncoding error: NULL];
+  NSMutableSet *known = [NSMutableSet set];
+
+  for (NSString *line in [list componentsSeparatedByString: @"\n"])
+    {
+      NSString *path = [[line componentsSeparatedByString: @"\t"] firstObject];
+
+      [known addObject: path];
+      if ([path hasPrefix: @"contralto2/ROM/"])
+        {
+          [known addObject: @"contralto2/ROM"];
+        }
+    }
+  for (NSString *name in names)
+    {
+      if (![known containsObject: name])
+        {
+          return NO;
+        }
+    }
+  return YES;
+}
+
+/* The disks named in the recipes of tools/NAME-pack, without those the
+   recipes make themselves. */
+- (NSArray *) recipeInputs
+{
+  NSFileManager *files = [NSFileManager defaultManager];
+  NSString *tools = [[self folder] stringByAppendingPathComponent: @"tools"];
+  NSRegularExpression *disk = [NSRegularExpression regularExpressionWithPattern:
+    @"(disks|contralto2)/[A-Za-z0-9_./+-]+" options: 0 error: NULL];
+  NSMutableSet *inputs = [NSMutableSet set];
+
+  for (NSString *folder in [files contentsOfDirectoryAtPath: tools error: NULL])
+    {
+      if (![folder hasSuffix: @"-pack"])
+        {
+          continue;
+        }
+      NSString *recipe = [tools stringByAppendingPathComponent: folder];
+      for (NSString *name in [files contentsOfDirectoryAtPath: recipe error: NULL])
+        {
+          if (![[name pathExtension] isEqualToString: @"json"]
+              && ![[name pathExtension] isEqualToString: @"operator"])
+            {
+              continue;
+            }
+          NSString *text = [NSString stringWithContentsOfFile:
+            [recipe stringByAppendingPathComponent: name]
+            encoding: NSUTF8StringEncoding error: NULL];
+          for (NSTextCheckingResult *match in
+               [disk matchesInString: text ?: @"" options: 0
+                               range: NSMakeRange(0, [text length])])
+            {
+              [inputs addObject: [text substringWithRange: [match range]]];
+            }
+        }
+    }
+  NSString *manifest = [NSString stringWithContentsOfFile:
+    [[self resources] stringByAppendingPathComponent: @"MANIFEST.sha256"]
+    encoding: NSUTF8StringEncoding error: NULL];
+  NSMutableArray *fetched = [NSMutableArray array];
+
+  for (NSString *input in [[inputs allObjects]
+                            sortedArrayUsingSelector: @selector(compare:)])
+    {
+      NSString *line = [NSString stringWithFormat: @"  restricted/%@\n", input];
+
+      if ([manifest rangeOfString: line].location != NSNotFound)
+        {
+          [fetched addObject: input];
+        }
+    }
+  return fetched;
+}
+
+- (void) trimKeeping: (NSArray *)packs
+{
+  NSFileManager *files = [NSFileManager defaultManager];
+  NSSet *keep = [NSSet setWithArray:
+    [[self recipeInputs] arrayByAddingObjectsFromArray: packs]];
+  NSString *root = [self restricted];
+  NSDirectoryEnumerator *walk = [files enumeratorAtPath: root];
+  NSMutableArray *unused = [NSMutableArray array];
+  NSString *item;
+
+  while ((item = [walk nextObject]) != nil)
+    {
+      if ([[[walk fileAttributes] fileType] isEqualToString: NSFileTypeRegular]
+          && ![item hasPrefix: @"contralto2/ROM/"] && ![keep containsObject: item])
+        {
+          [unused addObject: item];
+        }
+    }
+  for (item in unused)
+    {
+      [files removeItemAtPath: [root stringByAppendingPathComponent: item]
+                        error: NULL];
+    }
+  for (NSString *name in @[ @"gpl", @".cache" ])
+    {
+      [files removeItemAtPath: [[self resources] stringByAppendingPathComponent: name]
+                        error: NULL];
+    }
+}
+
 + (NSArray *) buildScriptsForPacks: (NSArray *)packs
 {
   NSMutableArray *scripts = [NSMutableArray array];
@@ -250,16 +360,24 @@ static BOOL IMReplace(NSString *source, NSString *target, NSError **error)
 {
   IMResources *resources;
   NSString *name;
+  NSArray *arguments;
   pid_t child;
   BOOL cancelled;
 }
 
 - (instancetype) initWithResources: (IMResources *)r name: (NSString *)script
 {
+  return [self initWithResources: r name: script arguments: @[]];
+}
+
+- (instancetype) initWithResources: (IMResources *)r name: (NSString *)script
+                         arguments: (NSArray *)extra
+{
   if ((self = [super init]) != nil)
     {
       resources = r;
       name = [script copy];
+      arguments = [extra copy];
     }
   return self;
 }
@@ -291,8 +409,13 @@ static BOOL IMReplace(NSString *source, NSString *target, NSError **error)
       envp[i++] = strdup([[NSString stringWithFormat: @"%@=%@", key,
                             [environment objectForKey: key]] UTF8String]);
     }
-  char *argv[] = { (char *)[bash fileSystemRepresentation],
-                   (char *)[script fileSystemRepresentation], NULL };
+  char **argv = calloc([arguments count] + 3, sizeof(char *));
+  argv[0] = (char *)[bash fileSystemRepresentation];
+  argv[1] = (char *)[script fileSystemRepresentation];
+  for (i = 0; i < [arguments count]; i++)
+    {
+      argv[i + 2] = (char *)[[arguments objectAtIndex: i] fileSystemRepresentation];
+    }
 
   posix_spawn_file_actions_init(&actions);
   posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDONLY, 0);
@@ -311,6 +434,7 @@ static BOOL IMReplace(NSString *source, NSString *target, NSError **error)
       free(envp[i]);
     }
   free(envp);
+  free(argv);
   close(pipes[1]);
   if (status != 0)
     {

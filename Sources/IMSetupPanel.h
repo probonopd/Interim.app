@@ -10,7 +10,9 @@
 /* Gets what a demo needs: runs upstream's scripts one after the other, with
    progress, cancel and a way to try again. */
 @interface IMSetupPanel : NSObject
-- (instancetype) initWithResources: (IMResources *)resources;
+/* "allPacks" are those of every demo, which a full download keeps. */
+- (instancetype) initWithResources: (IMResources *)resources
+                          allPacks: (NSArray *)allPacks;
 /* "packs" are those the demo needs; "ready" is called once they are there. */
 - (void) getPacks: (NSArray *)packs named: (NSString *)demo
             ready: (void (^)(void))ready;

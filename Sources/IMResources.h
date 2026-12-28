@@ -22,6 +22,15 @@
 - (NSString *) logFile;
 /* Files missing for the packs named, the PROMs included. */
 - (NSArray *) missingForPacks: (NSArray *)packs;
+/* Whether some site has each of these as it is (Sources.txt), so that
+   fetch-some.sh can get only them, a few MB. */
+- (BOOL) canFetchAlone: (NSArray *)names;
+/* The disks that upstream's build recipes read and its download makes. */
+- (NSArray *) recipeInputs;
+/* Removes what a full download leaves behind and no demo reads: copies of
+   whole archives, about 1.5 GB.  "packs" are those of all demos.  The PROMs
+   and the disks that upstream's build recipes read stay too. */
+- (void) trimKeeping: (NSArray *)packs;
 /* The scripts that make the packs that no site has, in the order to run. */
 + (NSArray *) buildScriptsForPacks: (NSArray *)packs;
 /* Commands the scripts need that are not on this computer. */
@@ -35,6 +44,8 @@
    process group of its own so that it can be cancelled with all it starts. */
 @interface IMScript : NSObject
 - (instancetype) initWithResources: (IMResources *)resources name: (NSString *)name;
+- (instancetype) initWithResources: (IMResources *)resources name: (NSString *)name
+                         arguments: (NSArray *)arguments;
 /* Calls come on the main thread.  error is nil on success. */
 - (BOOL) start: (void (^)(NSString *line))output
           done: (void (^)(NSString *error))done;

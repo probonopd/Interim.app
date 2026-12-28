@@ -63,7 +63,13 @@
     {
       NSLog(@"Interim: %@", problem);
     }
-  setup = [[IMSetupPanel alloc] initWithResources: resources];
+  NSMutableSet *allPacks = [NSMutableSet set];
+  for (IMDemo *demo in catalogue.demos)
+    {
+      [allPacks addObjectsFromArray: demo.packs];
+    }
+  setup = [[IMSetupPanel alloc] initWithResources: resources
+                                         allPacks: [allPacks allObjects]];
   preferences = [[IMPreferences alloc] initWithResources: resources];
   launcher = [[IMLauncher alloc] initWithCatalogue: catalogue];
   __weak IMAppController *weak = self;

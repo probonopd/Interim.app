@@ -208,6 +208,8 @@ enum { Width = 420, LabelWidth = 130 };
       unsigned long long bytes = [resources downloadedBytes];
 
       [size setStringValue: bytes == 0 ? @"Not downloaded yet."
+        : bytes < 1000000000
+        ? [NSString stringWithFormat: @"%.0f MB downloaded", bytes / 1e6]
         : [NSString stringWithFormat: @"%.1f GB downloaded", bytes / 1e9]];
     }
 }
